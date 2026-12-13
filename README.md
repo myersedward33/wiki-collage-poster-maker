@@ -2,7 +2,7 @@
 
 Make print-ready Wikipedia fact posters. Every tile is a real figure from a Wikipedia article: the image in Wikipedia's gray thumbnail frame with the article's own caption underneath. Fill tiles at random or pick them by search, arrange them, and export a high-resolution JPG sized for printing (up to 36 × 48 in and beyond, at up to 300 dpi).
 
-**Live app:** https://YOUR-USERNAME.github.io/wiki-collage-poster-maker/
+**Live app:** https://myersedward33.github.io/wiki-collage-poster-maker/
 
 ![The poster editor, shown with its built-in sample tiles](screenshot.png)
 
