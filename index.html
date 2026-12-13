@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki collage poster maker</title>
+<meta name="claude:search" content="A poster maker that builds collages of Wikipedia figures: each tile is an image from a Wikipedia article with its original caption, in Wikipedia's gray thumbnail frame. Fill tiles at random or pick them by searching, arrange them in rows, masonry or a grid, and export print-ready JPGs at poster sizes such as 24×36 or 36×48 inches. Also called a Wikipedia fact poster or image collage generator.">
+<meta property="og:title" content="Wiki collage poster maker">
+<meta property="og:description" content="Make print-ready Wikipedia fact posters: real Wikipedia images with their captions, laid out as a collage and exported as a high-resolution JPG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='15' height='11' fill='%23f8f9fa' stroke='%23a2a9b1'/%3E%3Crect x='3' y='3' width='11' height='6' fill='%2336c'/%3E%3Crect x='18' y='1' width='9' height='15' fill='%23f8f9fa' stroke='%23a2a9b1'/%3E%3Crect x='20' y='3' width='5' height='9' fill='%23a2a9b1'/%3E%3Crect x='1' y='14' width='15' height='13' fill='%23f8f9fa' stroke='%23a2a9b1'/%3E%3Crect x='3' y='16' width='11' height='7' fill='%23202122'/%3E%3Crect x='18' y='18' width='9' height='9' fill='%23f8f9fa' stroke='%23a2a9b1'/%3E%3Crect x='20' y='20' width='5' height='4' fill='%2336c'/%3E%3C/svg%3E">
+<script type="application/json" id="claude-artifacts-manifest" data-keep>{"permissions": ["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libertinus-serif@5.3.1/400-italic.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#202122,#eaecf0);--muted:light-dark(#54595d,#a2a9b1);--line:light-dark(#c8ccd1,#3b4148);--line2:light-dark(#a2a9b1,#54595d);--soft:light-dark(#f8f9fa,#1b1f24);--stage:light-dark(#eaecf0,#0b0d10);--blue:light-dark(#3366cc,#88a3e8);--blue-d:light-dark(#2a4b8d,#a6bbf5);--warn:light-dark(#ac6600,#f0bc00);--red:light-dark(#d73333,#fd7865);--serif:"Libertinus Serif","Linux Libertine",Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line2);border-radius:2px;background:var(--soft);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:light-dark(#fff,#262b31);border-color:var(--muted)}
+.btn:focus-visible,.ic:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#101418)}
+.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--blue)}
+.btn.quiet:hover{background:light-dark(rgba(51,102,204,.08),rgba(136,163,232,.12))}
+.btn.danger{color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:default}
+.ic{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid transparent;border-radius:2px;background:transparent;cursor:pointer;color:var(--ink)}
+.ic:hover{background:var(--soft);border-color:var(--line)}
+.ic[disabled]{opacity:.35;cursor:default}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<style>
+#top{display:flex;align-items:center;gap:12px;height:56px;padding:0 12px 0 16px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+#top .brand{display:flex;align-items:baseline;gap:8px;margin-right:8px}
+#top h1{margin:0;font:400 25px/1 var(--serif);letter-spacing:.01em;white-space:nowrap}
+#top h1 small{font:13px var(--sans);color:var(--muted);margin-left:6px}
+#top .mark{align-self:center;width:28px;height:28px}
+#projBtn{max-width:280px;overflow:hidden;text-overflow:ellipsis;font-weight:600;background:transparent;border-color:transparent}
+#projBtn:hover{border-color:var(--line)}
+#saveState{color:var(--muted);font-size:13px;white-space:nowrap}
+#top .grow{flex:1}
+#top .acts{display:flex;align-items:center;gap:6px}
+.x-short{display:none}
+@media (max-width:760px){#top h1 small,#saveState,#shuffleBtn span{display:none}#top{gap:6px;padding:0 8px}#top h1{font-size:21px}}
+@media (max-width:560px){#top h1{display:none}#top .brand{margin-right:0}#projBtn{max-width:120px;padding:6px 6px}.x-long{display:none}.x-short{display:inline}#top .acts{gap:2px}#top .acts .ic{width:32px}}
+</style>
+<claude-header id="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="15" height="11" fill="#f8f9fa" stroke="#a2a9b1"/><rect x="3" y="3" width="11" height="6" fill="#36c"/><rect x="18" y="1" width="9" height="15" fill="#f8f9fa" stroke="#a2a9b1"/><rect x="20" y="3" width="5" height="9" fill="#a2a9b1"/><rect x="1" y="14" width="15" height="13" fill="#f8f9fa" stroke="#a2a9b1"/><rect x="3" y="16" width="11" height="7" fill="#202122"/><rect x="18" y="18" width="9" height="9" fill="#f8f9fa" stroke="#a2a9b1"/><rect x="20" y="20" width="5" height="4" fill="#36c"/></svg>
+    <h1>Wiki collage<small>poster maker</small></h1>
+  </div>
+  <button class="btn" id="projBtn" aria-haspopup="menu" aria-expanded="false" title="Your posters">My poster</button>
+  <span id="saveState"></span>
+  <span class="grow"></span>
+  <div class="acts">
+    <button class="ic" id="undoBtn" title="Undo (⌘Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="ic" id="redoBtn" title="Redo (⇧⌘Z)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button class="btn" id="shuffleBtn" title="Replace every unlocked tile with a new random fact"><svg class="i" viewBox="0 0 24 24"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg><span>Shuffle</span></button>
+    <button class="btn primary" id="exportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span class="x-long">Export JPG</span><span class="x-short">Export</span></button>
+  </div>
+</claude-header>
+
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100% - 56px)}
+#stage{position:relative;background:var(--stage);display:flex;flex-direction:column;min-height:0}
+#scroller{flex:1;overflow:auto;display:grid;place-items:center;padding:24px;min-height:0}
+#wrap{position:relative;line-height:0}
+#poster{display:block;box-shadow:0 1px 3px rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.16);background:#fff;touch-action:none;cursor:pointer}
+#poster.dragging{cursor:grabbing}
+#tileBar{position:absolute;display:flex;gap:2px;padding:3px;background:var(--bg);border:1px solid var(--line2);border-radius:2px;box-shadow:0 4px 14px rgba(0,0,0,.18);line-height:1.2;z-index:3}
+#tileBar .ic{width:34px;height:34px}
+#tileBar .ic.on{color:var(--blue);background:light-dark(#eaf3ff,#1f2a44)}
+#foot{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line);background:var(--bg);min-height:44px;font-size:13px}
+#status{flex:1;color:var(--muted);display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#status .dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none}
+#status.ok .dot{background:#14866d}#status.busy .dot{background:var(--blue);animation:pulse 1s infinite alternate}#status.bad .dot{background:var(--red)}
+@keyframes pulse{to{opacity:.3}}
+#zoomBox{display:flex;align-items:center;gap:2px}
+#zoomBox output{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+#warnBar{display:none;margin:0 24px;padding:8px 12px;background:light-dark(#fef6e7,#3a2b0a);border:1px solid light-dark(#fc3,#9b6b00);font-size:13px;line-height:1.4}
+#warnBar.on{display:block}
+@media (max-width:980px){#app{grid-template-columns:1fr;grid-template-rows:minmax(320px,58vh) auto;height:auto}body{overflow:auto}#scroller{padding:14px}}
+</style>
+<main id="app">
+  <section id="stage" aria-label="Poster preview">
+    <div id="warnBar" role="status"></div>
+    <div id="scroller">
+      <div id="wrap">
+        <canvas id="poster" tabindex="0" aria-label="Poster preview. Click a tile to select it, drag a tile onto another to swap them."></canvas>
+        <div id="tileBar" hidden>
+          <button class="ic" data-act="reroll" title="New random fact (R)" aria-label="New random fact"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+          <button class="ic" data-act="more" title="Other images from this article" aria-label="Other images from this article"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg></button>
+          <button class="ic" data-act="search" title="Search Wikipedia to replace (/)" aria-label="Search to replace"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button>
+          <button class="ic" data-act="lock" title="Lock: keep this tile when shuffling (L)" aria-label="Lock tile"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+          <button class="ic" data-act="remove" title="Remove tile (Delete)" aria-label="Remove tile"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="foot">
+      <div id="status"><span class="dot"></span><span id="statusText">Starting…</span></div>
+      <div id="zoomBox">
+        <button class="ic" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <output id="zoomVal" title="Share of real print size on screen">–</output>
+        <button class="ic" id="zoomIn" title="Zoom in" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button class="btn quiet" id="zoomFit">Fit</button>
+      </div>
+    </div>
+  </section>
+
+<style>
+#panel{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px;flex:none}
+.tab{flex:1;padding:12px 4px 10px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-weight:600;color:var(--muted)}
+.tab[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-size:11px;line-height:16px;color:var(--muted)}
+.pane{flex:1;overflow:auto;padding:4px 18px 28px}
+.pane[hidden]{display:none}
+.pane h2{font:400 21px/1.25 var(--serif);margin:20px 0 10px;padding-bottom:3px;border-bottom:1px solid var(--line2)}
+.pane h2:first-child{margin-top:14px}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:10px;margin:9px 0}
+.row>label,.row>.lab{color:var(--muted);font-size:14px}
+.row.full{grid-template-columns:1fr}
+select,input[type=text],input[type=number],input[type=search],textarea{width:100%;min-height:36px;padding:6px 8px;border:1px solid var(--line2);border-radius:2px;background:var(--bg);font-size:16px}
+textarea{resize:vertical;min-height:86px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:8px;align-items:center}
+.rng output{font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.seg{display:flex;border:1px solid var(--line2);border-radius:2px;overflow:hidden}
+.seg button{flex:1;min-height:34px;border:0;border-right:1px solid var(--line2);background:var(--bg);cursor:pointer;font-weight:600;font-size:14px;padding:4px 6px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:light-dark(#eaf3ff,#1f2a44);color:var(--blue);box-shadow:inset 0 -2px var(--blue)}
+.chk{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{color:var(--muted);font-size:13px;margin:6px 0}
+.info{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--line);padding:7px 10px;margin:8px 0}
+.info b{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style>
+  <aside id="panel" aria-label="Controls">
+    <div id="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-poster" aria-selected="true" aria-controls="pane-poster">Poster</button>
+      <button class="tab" role="tab" id="tab-tile" aria-selected="false" aria-controls="pane-tile">Tile</button>
+      <button class="tab" role="tab" id="tab-search" aria-selected="false" aria-controls="pane-search">Search</button>
+      <button class="tab" role="tab" id="tab-credits" aria-selected="false" aria-controls="pane-credits">Credits</button>
+    </div>
+
+    <div class="pane" id="pane-poster" role="tabpanel">
+      <h2>Size</h2>
+      <div class="row"><label for="size">Poster</label><select id="size"></select></div>
+      <div class="row" id="customRow" hidden><span class="lab">Inches</span><div class="two"><input type="number" id="customW" min="2" max="120" step="0.5" aria-label="Width in inches"><input type="number" id="customH" min="2" max="120" step="0.5" aria-label="Height in inches"></div></div>
+      <div class="row"><span class="lab">Orientation</span><div class="seg" id="orient"><button data-v="portrait">Portrait</button><button data-v="landscape">Landscape</button></div></div>
+      <div class="row"><label for="dpi">Print quality</label><select id="dpi"><option value="100">100 dpi (draft)</option><option value="150">150 dpi (standard poster)</option><option value="200">200 dpi (fine)</option><option value="300">300 dpi (photo)</option></select></div>
+      <label class="chk"><input type="checkbox" id="bleed"> Add 0.125″ bleed for print shops</label>
+      <div class="info" id="sizeInfo"></div>
+
+      <h2>Layout</h2>
+      <div class="row"><span class="lab">Arrangement</span><div class="seg" id="layout"><button data-v="rows">Rows</button><button data-v="masonry">Masonry</button><button data-v="grid">Grid</button></div></div>
+      <div class="row" id="countRow"><label for="count">Tiles</label><div class="rng"><input type="range" id="count" min="4" max="150" step="1"><output id="countOut"></output></div></div>
+      <div class="row" id="gridRow" hidden><span class="lab">Columns × rows</span><div class="two"><input type="number" id="gridCols" min="1" max="20" aria-label="Columns"><input type="number" id="gridRows" min="1" max="30" aria-label="Rows"></div></div>
+      <div class="row"><label for="gap">Gap</label><div class="rng"><input type="range" id="gap" min="0" max="1.5" step="0.01"><output id="gapOut"></output></div></div>
+      <div class="row"><label for="margin">Margin</label><div class="rng"><input type="range" id="margin" min="0" max="4" step="0.05"><output id="marginOut"></output></div></div>
+      <div class="btns"><button class="btn" id="arrangeBtn" title="Reorder tiles so images need the least cropping">Auto-arrange</button></div>
+
+      <h2>Style</h2>
+      <div class="row"><label for="theme">Theme</label><select id="theme"></select></div>
+      <div class="row"><label for="capScale">Caption size</label><div class="rng"><input type="range" id="capScale" min="0.5" max="2.2" step="0.05"><output id="capOut"></output></div></div>
+      <div class="row"><label for="maxLines">Caption lines</label><select id="maxLines"><option value="2">Up to 2</option><option value="3">Up to 3</option><option value="4">Up to 4</option><option value="5">Up to 5</option><option value="6">Up to 6</option><option value="0">No limit</option></select></div>
+      <label class="chk"><input type="checkbox" id="frames"> Gray Wikipedia frames</label>
+      <label class="chk"><input type="checkbox" id="numbers"> Number the tiles</label>
+      <div class="row"><label for="bg">Background</label><div class="two"><input type="color" id="bg" aria-label="Background color" style="width:100%;height:36px;padding:2px;border:1px solid var(--line2)"><button class="btn quiet" id="bgReset">Theme default</button></div></div>
+
+      <h2>Title and footer</h2>
+      <label class="chk"><input type="checkbox" id="header"> Show a title</label>
+      <div id="headerFields">
+        <div class="row"><label for="title">Title</label><input type="text" id="title" placeholder="Did you know…"></div>
+        <div class="row"><label for="subtitle">Subtitle</label><input type="text" id="subtitle"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="footer"> Credit line at the bottom</label>
+
+      <h2>Random facts</h2>
+      <div class="row"><label for="source">Draw from</label><select id="source"><option value="any">All of Wikipedia</option><option value="topic">Articles matching words</option><option value="category">A category (and subcategories)</option></select></div>
+      <div class="row" id="queryRow" hidden><label for="query" id="queryLab">Words</label><input type="text" id="query" placeholder="e.g. volcano"></div>
+      <label class="chk"><input type="checkbox" id="goodOnly"> Only good and featured articles</label>
+      <div class="row"><label for="minPx">Image size</label><select id="minPx"><option value="0">Any size</option><option value="800">At least 800 px wide</option><option value="1500">At least 1500 px wide</option><option value="2500">At least 2500 px wide</option></select></div>
+      <label class="chk"><input type="checkbox" id="maps"> Allow maps</label>
+      <div class="row"><label for="lang">Wikipedia</label><select id="lang"></select></div>
+      <div class="btns"><button class="btn" id="refillBtn">Apply to unlocked tiles</button></div>
+      <p class="note">Captions are the figure captions from each article. Images keep their own licences; see Credits.</p>
+    </div>
+
+<style>
+#tileEmpty{padding:28px 4px;color:var(--muted)}
+#cropBox{position:relative;margin:12px 0 4px;background:var(--soft);border:1px solid var(--line);line-height:0}
+#crop{width:100%;display:block;touch-action:none;cursor:grab}
+#tileHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#tileHead h2{flex:1}
+.meta{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+.meta a{font-weight:600}
+.q-ok{color:#14866d}.q-bad{color:var(--warn);font-weight:600}
+.small{font-size:12px;color:var(--muted)}
+</style>
+    <div class="pane" id="pane-tile" role="tabpanel" hidden>
+      <p id="tileEmpty">Click a tile on the poster to edit its caption, crop or image. Drag one tile onto another to swap them.</p>
+      <div id="tileEdit" hidden>
+        <div id="tileHead"><h2 id="tileTitle">Tile</h2><label class="chk"><input type="checkbox" id="lockChk"> Locked</label></div>
+        <div id="cropBox"><canvas id="crop" height="200" aria-label="Crop: drag to move the visible part of the image"></canvas></div>
+        <div class="row"><label for="zoom">Zoom</label><div class="rng"><input type="range" id="zoom" min="1" max="3" step="0.01"><output id="zoomOutTile"></output></div></div>
+        <p class="small">Drag the picture to choose what shows. Double-click to re-center.</p>
+        <div class="row full"><label for="capEdit">Caption</label><textarea id="capEdit" spellcheck="true"></textarea></div>
+        <div class="btns" style="margin-top:2px"><button class="btn quiet" id="capReset">Restore original caption</button></div>
+        <p class="small">Wrap words in *asterisks* for italics.</p>
+        <div class="meta" id="tileMeta"></div>
+        <div class="btns">
+          <button class="btn" id="tReroll">New random fact</button>
+          <button class="btn" id="tMore">Other images from article</button>
+          <button class="btn" id="tSearch">Search to replace</button>
+        </div>
+        <div class="btns">
+          <button class="btn" id="tLeft" title="Move earlier">← Move</button>
+          <button class="btn" id="tRight" title="Move later">Move →</button>
+          <button class="btn danger" id="tRemove">Remove tile</button>
+        </div>
+      </div>
+    </div>
+
+<style>
+#searchForm{display:flex;gap:6px;margin:16px 0 6px}
+#results{list-style:none;margin:6px 0;padding:0}
+#results li button{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+#results li button:hover{background:var(--soft)}
+#results .th{width:56px;height:42px;background:var(--soft);border:1px solid var(--line);object-fit:cover;display:block}
+#results .t{font-weight:600;color:var(--blue);display:block}
+#results .d{font-size:13px;color:var(--muted);display:block;line-height:1.3}
+#figView[hidden],#resView[hidden]{display:none}
+#figHead{display:flex;align-items:center;gap:8px;margin:12px 0}
+#figHead h3{margin:0;font:400 20px/1.2 var(--serif);flex:1}
+#figGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}
+.fig{display:flex;flex-direction:column;background:light-dark(#f8f9fa,#1b1f24);border:1px solid var(--line);padding:3px;text-align:left;cursor:pointer;font-size:12.5px;line-height:1.35}
+.fig:hover{border-color:var(--blue)}
+.fig .im{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--stage);border:1px solid var(--line);display:block}
+.fig .c{padding:5px 3px 3px;color:var(--ink)}
+.fig .c i{font-style:italic}
+.fig.dim .c{color:var(--muted)}
+.fig .px{font-size:11px;color:var(--muted);padding:0 3px 3px}
+.fig.used{outline:2px solid var(--blue);outline-offset:-2px}
+#placeHint{font-size:13px;color:var(--muted);margin:4px 0 10px}
+</style>
+    <div class="pane" id="pane-search" role="tabpanel" hidden>
+      <form id="searchForm" role="search"><input type="search" id="q" placeholder="Search Wikipedia or paste a link" aria-label="Search Wikipedia"><button class="btn primary" type="submit">Search</button></form>
+      <p id="placeHint"></p>
+      <div id="resView"><ul id="results"></ul><p class="note" id="resNote">Search for any article, then pick one of its captioned images.</p></div>
+      <div id="figView" hidden>
+        <div id="figHead"><button class="ic" id="figBack" title="Back to results" aria-label="Back to results"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h3 id="figTitle"></h3><a id="figLink" target="_blank" rel="noopener" class="small">Open article</a></div>
+        <div id="figGrid"></div>
+        <p class="note" id="figNote"></p>
+      </div>
+    </div>
+
+<style>
+#creditList{margin:10px 0;padding-left:22px;font-size:13px;line-height:1.45}
+#creditList li{margin:0 0 8px;overflow-wrap:anywhere}
+#creditList .c{color:var(--ink)}
+#creditList .s{color:var(--muted)}
+</style>
+    <div class="pane" id="pane-credits" role="tabpanel" hidden>
+      <h2>Credits</h2>
+      <p class="note">Wikipedia text is CC BY-SA 4.0. Each image has its own licence; many require attribution. Exports come with this list as a .txt file.</p>
+      <div class="btns"><button class="btn" id="copyCredits">Copy credits</button></div>
+      <ol id="creditList"></ol>
+    </div>
+  </aside>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(16,20,24,.48);display:grid;place-items:center;padding:16px;z-index:20}
+.scrim[hidden]{display:none}
+.dlg{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.35);padding:20px 22px}
+.dlg h2{font:400 26px/1.2 var(--serif);margin:0 0 6px}
+.dlg .lead{color:var(--muted);margin:0 0 14px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.opt b{font-weight:600}
+.opt p{margin:0;color:var(--muted);font-size:14px;grid-column:1}
+.opt .btn{grid-row:1/3;grid-column:2}
+.bar{height:8px;background:var(--soft);border:1px solid var(--line);margin:14px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.dl-sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+.dl-sum dt{color:var(--muted)}.dl-sum dd{margin:0;font-weight:600}
+.dlg .warn{background:light-dark(#fef6e7,#3a2b0a);border:1px solid light-dark(#fc3,#9b6b00);padding:8px 10px;font-size:14px;margin:10px 0}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+#menu{position:fixed;z-index:30;min-width:260px;max-width:340px;background:var(--bg);border:1px solid var(--line2);box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px 0}
+#menu[hidden]{display:none}
+#menu button{display:flex;width:100%;justify-content:space-between;gap:10px;padding:9px 14px;border:0;background:none;text-align:left;cursor:pointer;font-size:14px}
+#menu button:hover{background:var(--soft)}
+#menu button.cur{font-weight:700}
+#menu .sep{height:1px;background:var(--line);margin:6px 0}
+#menu .when{color:var(--muted);font-size:12px;white-space:nowrap}
+#menu .hd{padding:6px 14px 2px;color:var(--muted);font-size:12px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#202122;color:#fff;padding:10px 16px;border-radius:2px;font-size:14px;z-index:40;max-width:min(560px,90vw);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast[hidden]{display:none}
+</style>
+<div class="scrim" id="gate" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="gateTitle" id="gateBody"></div></div>
+<div class="scrim" id="exportDlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="expTitle" id="expBody"></div></div>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script data-keep>
+// Streaming baseline JPEG encoder. Rows are fed in any chunk size; output is built
+// incrementally, so a 10800x14400 poster never needs one giant canvas.
+// Written as a factory so the same source runs in a Worker or on the main thread.
+function JPEGEncoderFactory() {
+  const ZZ = [0,1,5,6,14,15,27,28,2,4,7,13,16,26,29,42,3,8,12,17,25,30,41,43,9,11,18,24,31,40,44,53,10,19,23,32,39,45,52,54,20,22,33,38,46,51,55,60,21,34,37,47,50,56,59,61,35,36,48,49,57,58,62,63];
+  const YQT = [16,11,10,16,24,40,51,61,12,12,14,19,26,58,60,55,14,13,16,24,40,57,69,56,14,17,22,29,51,87,80,62,18,22,37,56,68,109,103,77,24,35,55,64,81,104,113,92,49,64,78,87,103,121,120,101,72,92,95,98,112,100,103,99];
+  const CQT = [17,18,24,47,99,99,99,99,18,21,26,66,99,99,99,99,24,26,56,99,99,99,99,99,47,66,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99,99];
+  const DC_L_N = [0,0,1,5,1,1,1,1,1,1,0,0,0,0,0,0,0], DC_L_V = [0,1,2,3,4,5,6,7,8,9,10,11];
+  const AC_L_N = [0,0,2,1,3,3,2,4,3,5,5,4,4,0,0,1,0x7d];
+  const AC_L_V = [0x01,0x02,0x03,0x00,0x04,0x11,0x05,0x12,0x21,0x31,0x41,0x06,0x13,0x51,0x61,0x07,0x22,0x71,0x14,0x32,0x81,0x91,0xa1,0x08,0x23,0x42,0xb1,0xc1,0x15,0x52,0xd1,0xf0,0x24,0x33,0x62,0x72,0x82,0x09,0x0a,0x16,0x17,0x18,0x19,0x1a,0x25,0x26,0x27,0x28,0x29,0x2a,0x34,0x35,0x36,0x37,0x38,0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x83,0x84,0x85,0x86,0x87,0x88,0x89,0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,0xa6,0xa7,0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,0xc4,0xc5,0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,0xe1,0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9,0xfa];
+  const DC_C_N = [0,0,3,1,1,1,1,1,1,1,1,1,0,0,0,0,0], DC_C_V = [0,1,2,3,4,5,6,7,8,9,10,11];
+  const AC_C_N = [0,0,2,1,2,4,4,3,4,7,5,4,4,0,1,2,0x77];
+  const AC_C_V = [0x00,0x01,0x02,0x03,0x11,0x04,0x05,0x21,0x31,0x06,0x12,0x41,0x51,0x07,0x61,0x71,0x13,0x22,0x32,0x81,0x08,0x14,0x42,0x91,0xa1,0xb1,0xc1,0x09,0x23,0x33,0x52,0xf0,0x15,0x62,0x72,0xd1,0x0a,0x16,0x24,0x34,0xe1,0x25,0xf1,0x17,0x18,0x19,0x1a,0x26,0x27,0x28,0x29,0x2a,0x35,0x36,0x37,0x38,0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,0x49,0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,0x69,0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x82,0x83,0x84,0x85,0x86,0x87,0x88,0x89,0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,0xa6,0xa7,0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,0xc4,0xc5,0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,0xf9,0xfa];
+  const AASF = [1.0, 1.387039845, 1.306562965, 1.175875602, 1.0, 0.785694958, 0.541196100, 0.275899379];
+
+  function buildHT(n, v) {
+    const code = new Uint16Array(256), len = new Uint8Array(256);
+    let c = 0, k = 0;
+    for (let l = 1; l <= 16; l++) { for (let j = 0; j < n[l]; j++) { code[v[k]] = c; len[v[k]] = l; c++; k++; } c <<= 1; }
+    return { code, len };
+  }
+  // category + bit pattern for every value in -32767..32767
+  const CAT = new Uint8Array(65535), BITS = new Uint16Array(65535);
+  (function () {
+    let lo = 1, up = 2;
+    for (let cat = 1; cat <= 15; cat++) {
+      for (let nr = lo; nr < up; nr++) { CAT[32767 + nr] = cat; BITS[32767 + nr] = nr; }
+      for (let nr = -(up - 1); nr <= -lo; nr++) { CAT[32767 + nr] = cat; BITS[32767 + nr] = up - 1 + nr; }
+      lo <<= 1; up <<= 1;
+    }
+  })();
+
+  class Encoder {
+    constructor(width, height, quality, dpi, sub444) {
+      this.w = width; this.h = height; this.dpi = Math.round(dpi || 72);
+      this.sub = sub444 ? 1 : 2;               // 2 = 4:2:0, 1 = 4:4:4
+      this.mcu = 8 * this.sub;
+      quality = Math.max(1, Math.min(100, Math.round(quality)));
+      const sf = quality < 50 ? Math.floor(5000 / quality) : Math.floor(200 - quality * 2);
+      this.YT = new Uint8Array(64); this.CT = new Uint8Array(64);
+      for (let i = 0; i < 64; i++) {
+        this.YT[ZZ[i]] = Math.min(255, Math.max(1, Math.floor((YQT[i] * sf + 50) / 100)));
+        this.CT[ZZ[i]] = Math.min(255, Math.max(1, Math.floor((CQT[i] * sf + 50) / 100)));
+      }
+      this.fY = new Float64Array(64); this.fC = new Float64Array(64);
+      for (let r = 0, k = 0; r < 8; r++) for (let c = 0; c < 8; c++, k++) {
+        this.fY[k] = 1 / (this.YT[ZZ[k]] * AASF[r] * AASF[c] * 8);
+        this.fC[k] = 1 / (this.CT[ZZ[k]] * AASF[r] * AASF[c] * 8);
+      }
+      this.hDCY = buildHT(DC_L_N, DC_L_V); this.hACY = buildHT(AC_L_N, AC_L_V);
+      this.hDCC = buildHT(DC_C_N, DC_C_V); this.hACC = buildHT(AC_C_N, AC_C_V);
+      this.chunks = []; this.buf = new Uint8Array(1 << 20); this.pos = 0;
+      this.bitBuf = 0; this.bitCnt = 0;
+      this.DCY = 0; this.DCU = 0; this.DCV = 0;
+      this.du = new Float64Array(64); this.q = new Int32Array(64);
+      this.rows = new Uint8ClampedArray(this.w * 4 * this.mcu); this.rowsIn = 0; this.rowsDone = 0;
+      this.Yb = [new Float64Array(64), new Float64Array(64), new Float64Array(64), new Float64Array(64)];
+      this.Ub = new Float64Array(64); this.Vb = new Float64Array(64);
+      this.writeHeaders();
+    }
+    byte(b) { if (this.pos >= this.buf.length) { this.chunks.push(this.buf); this.buf = new Uint8Array(1 << 20); this.pos = 0; } this.buf[this.pos++] = b; }
+    word(w) { this.byte((w >> 8) & 255); this.byte(w & 255); }
+    bits(code, len) {
+      this.bitBuf = (this.bitBuf << len) | code; this.bitCnt += len;
+      while (this.bitCnt >= 8) {
+        const b = (this.bitBuf >>> (this.bitCnt - 8)) & 255;
+        this.byte(b); if (b === 0xff) this.byte(0);
+        this.bitCnt -= 8; this.bitBuf &= (1 << this.bitCnt) - 1;
+      }
+    }
+    writeHeaders() {
+      this.word(0xffd8);
+      // JFIF APP0 with real print density
+      this.word(0xffe0); this.word(16); [0x4a, 0x46, 0x49, 0x46, 0].forEach(b => this.byte(b));
+      this.byte(1); this.byte(1); this.byte(1); this.word(this.dpi); this.word(this.dpi); this.byte(0); this.byte(0);
+      // DQT
+      this.word(0xffdb); this.word(132);
+      this.byte(0); for (let i = 0; i < 64; i++) this.byte(this.YT[i]);
+      this.byte(1); for (let i = 0; i < 64; i++) this.byte(this.CT[i]);
+      // SOF0
+      this.word(0xffc0); this.word(17); this.byte(8); this.word(this.h); this.word(this.w); this.byte(3);
+      this.byte(1); this.byte(this.sub === 2 ? 0x22 : 0x11); this.byte(0);
+      this.byte(2); this.byte(0x11); this.byte(1);
+      this.byte(3); this.byte(0x11); this.byte(1);
+      // DHT
+      const tables = [[0x00, DC_L_N, DC_L_V], [0x10, AC_L_N, AC_L_V], [0x01, DC_C_N, DC_C_V], [0x11, AC_C_N, AC_C_V]];
+      let len = 2; tables.forEach(t => { len += 17 + t[2].length; });
+      this.word(0xffc4); this.word(len);
+      tables.forEach(([id, n, v]) => { this.byte(id); for (let i = 1; i <= 16; i++) this.byte(n[i]); v.forEach(b => this.byte(b)); });
+      // SOS
+      this.word(0xffda); this.word(12); this.byte(3);
+      this.byte(1); this.byte(0x00); this.byte(2); this.byte(0x11); this.byte(3); this.byte(0x11);
+      this.byte(0); this.byte(63); this.byte(0);
+    }
+    fdct(d, f, out) {
+      for (let o = 0; o < 64; o += 8) {
+        const t0 = d[o] + d[o + 7], t7 = d[o] - d[o + 7], t1 = d[o + 1] + d[o + 6], t6 = d[o + 1] - d[o + 6];
+        const t2 = d[o + 2] + d[o + 5], t5 = d[o + 2] - d[o + 5], t3 = d[o + 3] + d[o + 4], t4 = d[o + 3] - d[o + 4];
+        let a = t0 + t3, b = t0 - t3, c = t1 + t2, e = t1 - t2;
+        d[o] = a + c; d[o + 4] = a - c;
+        const z1 = (e + b) * 0.707106781; d[o + 2] = b + z1; d[o + 6] = b - z1;
+        a = t4 + t5; c = t5 + t6; e = t6 + t7;
+        const z5 = (a - e) * 0.382683433, z2 = 0.5411961 * a + z5, z4 = 1.306562965 * e + z5, z3 = c * 0.707106781;
+        const z11 = t7 + z3, z13 = t7 - z3;
+        d[o + 5] = z13 + z2; d[o + 3] = z13 - z2; d[o + 1] = z11 + z4; d[o + 7] = z11 - z4;
+      }
+      for (let o = 0; o < 8; o++) {
+        const t0 = d[o] + d[o + 56], t7 = d[o] - d[o + 56], t1 = d[o + 8] + d[o + 48], t6 = d[o + 8] - d[o + 48];
+        const t2 = d[o + 16] + d[o + 40], t5 = d[o + 16] - d[o + 40], t3 = d[o + 24] + d[o + 32], t4 = d[o + 24] - d[o + 32];
+        let a = t0 + t3, b = t0 - t3, c = t1 + t2, e = t1 - t2;
+        d[o] = a + c; d[o + 32] = a - c;
+        const z1 = (e + b) * 0.707106781; d[o + 16] = b + z1; d[o + 48] = b - z1;
+        a = t4 + t5; c = t5 + t6; e = t6 + t7;
+        const z5 = (a - e) * 0.382683433, z2 = 0.5411961 * a + z5, z4 = 1.306562965 * e + z5, z3 = c * 0.707106781;
+        const z11 = t7 + z3, z13 = t7 - z3;
+        d[o + 40] = z13 + z2; d[o + 24] = z13 - z2; d[o + 8] = z11 + z4; d[o + 56] = z11 - z4;
+      }
+      for (let i = 0; i < 64; i++) {
+        let v = d[i] * f[i];
+        v = v > 0 ? (v + 0.5) | 0 : (v - 0.5) | 0;
+        if (v > 1023) v = 1023; else if (v < -1023) v = -1023;
+        out[ZZ[i]] = v;
+      }
+    }
+    block(src, f, DC, hdc, hac) {
+      const q = this.q;
+      this.du.set(src);
+      this.fdct(this.du, f, q);
+      let diff = q[0] - DC; DC = q[0];
+      if (diff > 2047) diff = 2047; else if (diff < -2047) diff = -2047;
+      if (diff === 0) this.bits(hdc.code[0], hdc.len[0]);
+      else { const p = 32767 + diff, c = CAT[p]; this.bits(hdc.code[c], hdc.len[c]); this.bits(BITS[p], c); }
+      let end = 63; while (end > 0 && q[end] === 0) end--;
+      if (end === 0) { this.bits(hac.code[0], hac.len[0]); return DC; }
+      let i = 1;
+      while (i <= end) {
+        const start = i; while (q[i] === 0 && i <= end) i++;
+        let zeros = i - start;
+        if (zeros >= 16) { for (let n = zeros >> 4; n > 0; n--) this.bits(hac.code[0xf0], hac.len[0xf0]); zeros &= 15; }
+        const p = 32767 + q[i], c = CAT[p], sym = (zeros << 4) + c;
+        this.bits(hac.code[sym], hac.len[sym]); this.bits(BITS[p], c);
+        i++;
+      }
+      if (end !== 63) this.bits(hac.code[0], hac.len[0]);
+      return DC;
+    }
+    // Encode one band of MCU rows held in this.rows (this.mcu rows, padded).
+    band() {
+      const W = this.w, rows = this.rows, s = this.sub, M = this.mcu;
+      const Yb = this.Yb, Ub = this.Ub, Vb = this.Vb;
+      for (let x0 = 0; x0 < W; x0 += M) {
+        if (s === 2) {
+          for (let by = 0; by < 2; by++) for (let bx = 0; bx < 2; bx++) {
+            const Y = Yb[by * 2 + bx];
+            for (let yy = 0; yy < 8; yy++) {
+              const ro = (by * 8 + yy) * W * 4;
+              for (let xx = 0; xx < 8; xx++) {
+                let x = x0 + bx * 8 + xx; if (x >= W) x = W - 1;
+                const p = ro + x * 4, r = rows[p], g = rows[p + 1], b = rows[p + 2];
+                Y[yy * 8 + xx] = 0.299 * r + 0.587 * g + 0.114 * b - 128;
+              }
+            }
+          }
+          for (let yy = 0; yy < 8; yy++) {
+            const r0 = (yy * 2) * W * 4, r1 = r0 + W * 4;
+            for (let xx = 0; xx < 8; xx++) {
+              let xa = x0 + xx * 2, xb = xa + 1; if (xa >= W) xa = W - 1; if (xb >= W) xb = W - 1;
+              const p0 = r0 + xa * 4, p1 = r0 + xb * 4, p2 = r1 + xa * 4, p3 = r1 + xb * 4;
+              const r = (rows[p0] + rows[p1] + rows[p2] + rows[p3]) * 0.25;
+              const g = (rows[p0 + 1] + rows[p1 + 1] + rows[p2 + 1] + rows[p3 + 1]) * 0.25;
+              const b = (rows[p0 + 2] + rows[p1 + 2] + rows[p2 + 2] + rows[p3 + 2]) * 0.25;
+              Ub[yy * 8 + xx] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+              Vb[yy * 8 + xx] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+            }
+          }
+          for (let k = 0; k < 4; k++) this.DCY = this.block(Yb[k], this.fY, this.DCY, this.hDCY, this.hACY);
+        } else {
+          const Y = Yb[0];
+          for (let yy = 0; yy < 8; yy++) {
+            const ro = yy * W * 4;
+            for (let xx = 0; xx < 8; xx++) {
+              let x = x0 + xx; if (x >= W) x = W - 1;
+              const p = ro + x * 4, r = rows[p], g = rows[p + 1], b = rows[p + 2];
+              Y[yy * 8 + xx] = 0.299 * r + 0.587 * g + 0.114 * b - 128;
+              Ub[yy * 8 + xx] = -0.168736 * r - 0.331264 * g + 0.5 * b;
+              Vb[yy * 8 + xx] = 0.5 * r - 0.418688 * g - 0.081312 * b;
+            }
+          }
+          this.DCY = this.block(Y, this.fY, this.DCY, this.hDCY, this.hACY);
+        }
+        this.DCU = this.block(Ub, this.fC, this.DCU, this.hDCC, this.hACC);
+        this.DCV = this.block(Vb, this.fC, this.DCV, this.hDCC, this.hACC);
+      }
+    }
+    addRows(rgba, n) {
+      const rowLen = this.w * 4;
+      for (let r = 0; r < n; r++) {
+        if (this.rowsDone + this.rowsIn >= this.h) return;
+        this.rows.set(rgba.subarray(r * rowLen, (r + 1) * rowLen), this.rowsIn * rowLen);
+        this.rowsIn++;
+        if (this.rowsIn === this.mcu) { this.band(); this.rowsDone += this.mcu; this.rowsIn = 0; }
+      }
+    }
+    finish() {
+      if (this.rowsIn > 0) {
+        const rowLen = this.w * 4, last = this.rows.slice((this.rowsIn - 1) * rowLen, this.rowsIn * rowLen);
+        for (let r = this.rowsIn; r < this.mcu; r++) this.rows.set(last, r * rowLen);
+        this.band(); this.rowsDone += this.rowsIn; this.rowsIn = 0;
+      }
+      if (this.bitCnt > 0) this.bits((1 << (8 - this.bitCnt)) - 1, 8 - this.bitCnt);
+      this.word(0xffd9);
+      this.chunks.push(this.buf.subarray(0, this.pos));
+      return new Blob(this.chunks, { type: "image/jpeg" });
+    }
+  }
+  return Encoder;
+}
+
+// Worker glue: messages {type:'start'|'rows'|'finish'}.
+function jpegWorkerMain() {
+  const Encoder = JPEGEncoderFactory();
+  let enc = null;
+  self.onmessage = (e) => {
+    const m = e.data;
+    try {
+      if (m.type === "start") { enc = new Encoder(m.width, m.height, m.quality, m.dpi, m.sub444); self.postMessage({ type: "ok", id: m.id }); }
+      else if (m.type === "rows") { enc.addRows(new Uint8ClampedArray(m.buf), m.n); self.postMessage({ type: "ok", id: m.id, done: enc.rowsDone }); }
+      else if (m.type === "finish") { const blob = enc.finish(); enc = null; self.postMessage({ type: "done", id: m.id, blob }); }
+    } catch (err) { self.postMessage({ type: "error", id: m.id, message: String(err && err.message || err) }); }
+  };
+}
+
+// ===================== Network adapters =====================
+const UA = "WikiCollagePosterMaker/1.0 (personal poster tool)";
+const THUMB_STEPS = [120, 250, 330, 500, 960, 1280, 1920, 3840]; // Wikimedia only serves these widths now
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function withTimeout(p, ms, msg) {
+  return new Promise((res, rej) => {
+    const t = setTimeout(() => rej(new Error(msg || "timeout")), ms);
+    p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+  });
+}
+class HttpError extends Error { constructor(status, url) { super("HTTP " + status); this.status = status; this.url = url; } }
+
+class Queue {
+  constructor(n) { this.n = n; this.active = 0; this.q = []; }
+  run(fn, front) {
+    return new Promise((res, rej) => {
+      const job = { fn, res, rej };
+      front ? this.q.unshift(job) : this.q.push(job);
+      this.pump();
+    });
+  }
+  pump() {
+    const wait = Net.cooldown - Date.now();
+    if (wait > 0) { if (!this.tm) this.tm = setTimeout(() => { this.tm = 0; this.pump(); }, wait + 30); return; }
+    while (this.active < this.n && this.q.length) {
+      const j = this.q.shift(); this.active++;
+      Promise.resolve().then(j.fn).then(j.res, j.rej).finally(() => { this.active--; this.pump(); });
+    }
+  }
+}
+
+// Direct: the page can reach Wikipedia itself (standalone file in a normal browser).
+const DirectAdapter = {
+  name: "direct",
+  async json(url) {
+    const r = await fetch(url, { credentials: "omit" });
+    if (!r.ok) throw new HttpError(r.status, url);
+    return r.json();
+  },
+  async blob(url) {
+    const r = await fetch(url, { mode: "cors", credentials: "omit" });
+    if (!r.ok) throw new HttpError(r.status, url);
+    return r.blob();
+  }
+};
+
+// Desktop: installed Claude desktop app with full access; fetch with curl into a cache folder.
+function makeDesktopAdapter(desktop) {
+  let dirP = null, plat = "darwin";
+  const curlBin = () => plat === "win32" ? "curl.exe" : (plat === "darwin" ? "/usr/bin/curl" : "curl");
+  async function dir() {
+    if (!dirP) dirP = (async () => {
+      plat = await desktop.os.platform();
+      const tmp = await desktop.os.tmpdir();
+      const d = tmp.replace(/[\\/]+$/, "") + (plat === "win32" ? "\\" : "/") + "wiki-collage-cache";
+      await desktop.fs.mkdir(d, { recursive: true });
+      return d;
+    })();
+    return dirP;
+  }
+  function hash(s) { let h = 2166136261 >>> 0, h2 = 5381; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; h2 = ((h2 << 5) + h2 + s.charCodeAt(i)) >>> 0; } return h.toString(36) + h2.toString(36); }
+  function curl(url, out) {
+    return new Promise((res, rej) => {
+      let stdout = "", stderr = "", done = false;
+      const args = ["-sS", "-L", "--compressed", "-A", UA, "--max-time", "90", "-o", out, "-w", "%{http_code}", url];
+      const p = desktop.childProcess.spawn(curlBin(), args);
+      const finish = (code) => {
+        if (done) return; done = true;
+        if (code !== 0) return rej(new Error("curl exited " + code + (stderr ? ": " + stderr.trim().slice(0, 200) : "")));
+        const st = parseInt(stdout.trim().slice(-3), 10) || 0;
+        if (st >= 400) return rej(new HttpError(st, url));
+        res(st);
+      };
+      p.stdout.on("data", d => { stdout += d; });
+      p.stderr.on("data", d => { stderr += d; });
+      p.on("error", e => { if (!done) { done = true; rej(e); } });
+      p.on("close", code => finish(code));
+      p.on("exit", code => setTimeout(() => finish(code), 400));
+    });
+  }
+  const mimeOf = (u) => /\.png(\?|$)/i.test(u) ? "image/png" : /\.gif(\?|$)/i.test(u) ? "image/gif" : /\.webp(\?|$)/i.test(u) ? "image/webp" : "image/jpeg";
+  return {
+    name: "desktop",
+    async json(url) {
+      const d = await dir(), f = d + "/j" + hash(url) + ".json";
+      await curl(url, f);
+      return JSON.parse(await desktop.fs.readFile(f, "utf8"));
+    },
+    async blob(url) {
+      const d = await dir(), f = d + "/i" + hash(url) + ".bin";
+      let have = false;
+      try { have = await desktop.fs.exists(f) && (await desktop.fs.stat(f)).size > 200; } catch (e) { }
+      if (!have) await curl(url, f);
+      const bytes = await desktop.fs.readFile(f);
+      return new Blob([bytes], { type: mimeOf(url) });
+    }
+  };
+}
+
+const Net = {
+  adapter: null,
+  apiQ: new Queue(2),
+  imgQ: new Queue(4),
+  cooldown: 0, backoff: 0,
+  // On HTTP 429 every queue pauses (Wikimedia rate-limits anonymous clients); the pause grows while 429s continue.
+  async _retry(fn, url) {
+    let delay = 1000;
+    for (let a = 0; ; a++) {
+      try { const r = await fn(); this.backoff = Math.max(0, this.backoff - 1); return r; }
+      catch (e) {
+        const st = e && e.status;
+        const retryable = !st || st === 429 || st >= 500;
+        if (st === 429) {
+          this.backoff = Math.min(this.backoff + 1, 5);
+          const pause = Math.min(60000, 4000 * 2 ** (this.backoff - 1));
+          this.cooldown = Math.max(this.cooldown, Date.now() + pause);
+          if (typeof onNetCooldown === "function") onNetCooldown();
+        }
+        if (!retryable || a >= (st === 429 ? 6 : 3)) {
+          if (st === 429) { const x = new Error("Wikipedia is rate-limiting requests from your network."); x.status = 429; throw x; }
+          throw e;
+        }
+        const until = this.cooldown - Date.now();
+        await sleep(Math.max(until, delay)); delay *= 2;
+      }
+    }
+  },
+  json(url, front) { return this.apiQ.run(() => this._retry(() => this.adapter.json(url), url), front); },
+  blob(url, front) {
+    return this.imgQ.run(() => this._retry(() => this.adapter.blob(url), url), front).catch(e => {
+      // some networks block the newer thumbnail host; the same path is served by upload.wikimedia.org
+      if (/^https:\/\/thumb\.wikimedia\.org\//.test(url) && (!e.status || e.status >= 500)) return this.imgQ.run(() => this._retry(() => this.adapter.blob(url.replace("://thumb.wikimedia.org/", "://upload.wikimedia.org/")), url), front);
+      throw e;
+    });
+  }
+};
+
+// ===================== Wikipedia API =====================
+function apiUrl(lang, params) {
+  const p = new URLSearchParams({ format: "json", formatversion: "2", origin: "*", ...params });
+  return "https://" + lang + ".wikipedia.org/w/api.php?" + p.toString();
+}
+function articleUrl(lang, title) { return "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_")); }
+async function api(lang, params, front) {
+  const j = await Net.json(apiUrl(lang, params), front);
+  if (j && j.error) throw new Error(j.error.info || j.error.code);
+  return j;
+}
+
+const BAD_FILE = /\b(flags?|coat of arms|logos?|logotype|wordmark|seal of|emblem|signature|autograph|insignia|pictogram|commons-logo|wiki letter|wiktionary|wikiquote|wikisource|wikibooks|wikinews|wikivoyage|wikispecies|wikidata|question book|ambox|edit-clear|disambig|padlock|red pog|blason|escudo|wappen|armoiries|bandeira|bandera|drapeau|stub|ensign|jack of)\b/i;
+const MAP_FILE = /\b(maps?|locator|location|orthographic projection|relief|topographic|karte|carte|mapa)\b/i;
+
+// Caption text with *italic* markers kept from <i>/<em>.
+function captionFrom(el) {
+  if (!el) return "";
+  const c = el.cloneNode(true);
+  c.querySelectorAll("sup, style, script, link, .noprint, .mw-editsection, .magnify, .sortkey, .mw-cite-backlink, .reference, .mw-ref, .Z3988, .metadata, .mw-empty-elt, [style*='display:none'], [style*='display: none']").forEach(n => n.remove());
+  c.querySelectorAll("i, em").forEach(n => { const t = n.textContent; if (t.trim()) n.replaceWith("\u0001" + t + "\u0002"); });
+  let t = (c.textContent || "").replace(/\*/g, "∗");
+  t = t.replace(/\u0001/g, "*").replace(/\u0002/g, "*");
+  t = t.replace(/\[\s*(\d+|[a-z]|citation needed|note \d+|nb \d+|clarification needed|when\?|who\?|which\?|according to whom\?)\s*\]/gi, "")
+       .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").replace(/\*\s*\*/g, " ").trim();
+  return t;
+}
+function plainCaption(s) { return String(s || "").replace(/\*/g, ""); }
+
+function fileFromImg(img) {
+  const src = img.getAttribute("src") || "";
+  if (!/wikimedia\.org\/wikipedia\//.test(src)) return null;
+  const m = src.match(/\/wikipedia\/[^/]+\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/);
+  if (!m) return null;
+  try { return "File:" + decodeURIComponent(m[1]).replace(/_/g, " "); } catch (e) { return null; }
+}
+
+const MIME = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", tif: "image/tiff", tiff: "image/tiff", pdf: "application/pdf", djvu: "image/vnd.djvu", webm: "video/webm", ogv: "video/ogg" };
+// From a parser <img src>, work out the original file URL, a {w}-width thumbnail template and the file page.
+function urlsFromSrc(src, file) {
+  let u = src.startsWith("//") ? "https:" + src : src;
+  u = u.split("?")[0];
+  const ext = (file.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+  const out = { mime: MIME[ext] || "image/jpeg", url: "", tmpl: null, descUrl: "" };
+  const m = u.match(/^https:\/\/[^/]+\/wikipedia\/([^/]+)\/thumb\/([0-9a-f]\/[0-9a-f]{2}\/[^/]+)\/([^/]+)$/);
+  if (m) {
+    out.url = "https://upload.wikimedia.org/wikipedia/" + m[1] + "/" + m[2];
+    const host = u.slice(0, u.indexOf("/wikipedia/"));
+    if (/(^|-)\d+px-/.test(m[3])) out.tmpl = host + "/wikipedia/" + m[1] + "/thumb/" + m[2] + "/" + m[3].replace(/(^|-)(\d+)px-/, "$1{w}px-");
+  } else {
+    const o = u.match(/^https:\/\/[^/]+\/wikipedia\/([^/]+)\/([0-9a-f]\/[0-9a-f]{2}\/[^/]+)$/);
+    if (o) out.url = "https://upload.wikimedia.org/wikipedia/" + o[1] + "/" + o[2];
+  }
+  const repo = (u.match(/\/wikipedia\/([^/]+)\//) || [, "commons"])[1];
+  const fname = encodeURIComponent(file.replace(/^File:/, "").replace(/ /g, "_"));
+  out.descUrl = repo === "commons" ? "https://commons.wikimedia.org/wiki/File:" + fname : "https://" + repo + ".wikipedia.org/wiki/File:" + fname;
+  return out;
+}
+function extractFigures(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const out = [], seen = new Set();
+  const add = (img, cap, kind, fallbackCap) => {
+    if (!img) return;
+    const file = fileFromImg(img);
+    if (!file || seen.has(file)) return;
+    seen.add(file);
+    const w = +img.getAttribute("data-file-width") || 0, h = +img.getAttribute("data-file-height") || 0;
+    let caption = typeof cap === "string" ? cap : captionFrom(cap);
+    if (!caption && fallbackCap) caption = fallbackCap;
+    if (!caption && kind === "gallery") { const a = img.closest("a"); caption = (a && a.getAttribute("title")) || ""; }
+    const src = img.getAttribute("src") || "";
+    out.push(Object.assign({ file, w, h, dw: +img.getAttribute("width") || 0, caption, kind, thumb: src }, urlsFromSrc(src, file)));
+  };
+  doc.querySelectorAll(".tmulti").forEach(t => {
+    const overall = [...t.querySelectorAll(".thumbcaption")].find(c => !c.closest(".tsingle"));
+    const singles = t.querySelectorAll(".tsingle");
+    singles.forEach(s => {
+      const own = s.querySelector(".thumbcaption");
+      const ownTxt = own ? captionFrom(own) : "";
+      add(s.querySelector("img"), ownTxt, "multi", singles.length === 1 && overall ? captionFrom(overall) : "");
+    });
+  });
+  doc.querySelectorAll("figure").forEach(f => add(f.querySelector("img"), f.querySelector("figcaption"), "figure"));
+  doc.querySelectorAll("li.gallerybox").forEach(g => add(g.querySelector("img"), g.querySelector(".gallerytext"), "gallery"));
+  doc.querySelectorAll(".thumb .thumbinner").forEach(t => { if (!t.closest(".tmulti")) add(t.querySelector("img"), t.querySelector(".thumbcaption"), "thumb"); });
+  doc.querySelectorAll("table.infobox img, table.biota img, table.vcard img").forEach(img => {
+    if (img.closest("figure, .tmulti, .gallerybox")) return;
+    const cell = img.closest("td, th");
+    let cap = cell && cell.querySelector(".infobox-caption, .ib-caption");
+    if (!cap || !captionFrom(cap)) {
+      const row = img.closest("tr"), nx = row && row.nextElementSibling;
+      if (nx && !nx.querySelector("img, th") && nx.children.length === 1) cap = nx;
+    }
+    add(img, cap, "infobox");
+  });
+  return out;
+}
+
+// How "fact-like" a caption reads: descriptive sentences beat bare names, dates and titles.
+function captionQuality(plain, article) {
+  const words = plain.split(/\s+/).filter(Boolean);
+  const n = words.length;
+  let q = 0;
+  const lower = words.filter(w => /^[a-z\u00e0-\u00ff]/.test(w)).length;
+  const caps = words.filter(w => /^[A-Z\u00c0-\u00de]/.test(w)).length;
+  if (n >= 6) q += 0.5; if (n >= 9) q += 0.3; if (n > 30) q -= 0.4;
+  q += Math.min(0.8, lower / Math.max(1, n) * 1.4);           // ordinary words, not just proper names
+  if (caps / Math.max(1, n) > 0.7) q -= 0.7;
+  if (/^[\w .,'’-]+ (in|at|on|during|c\.|circa|ca\.)( (early|late|mid|the))?( \w+)? \(?\d{4}s?\)?\.?$/i.test(plain) && n <= 7) q -= 0.8;  // "X in 2019"
+  if (n <= 9 && /^[A-Z][\w.'’-]*( [A-Z][\w.'’-]*){0,3} (at|in|during|attending|speaking at|performing at) (the )?(\d{4}|[A-Z])/.test(plain) && /\d{4}/.test(plain)) q -= 0.6;  // "Name at the 2025 Festival"
+  if (/^\(?\d{4}\)?$/.test(plain) || /^(photo|image|picture|view|portrait|logo|map)\b/i.test(plain)) q -= 0.8;
+  const a = String(article || "").toLowerCase().replace(/\s*\(.*\)$/, "");
+  const pl = plain.toLowerCase().replace(/[.,]$/, "");
+  if (a && (pl === a || (pl.startsWith(a) && n <= a.split(" ").length + 3))) q -= 0.7;  // just restates the title
+  if (/\b(is|are|was|were|has|have|shows?|showing|depicts?|depicting|being|seen|made|used|known|built|called|during|after|before|where|which|that|with)\b/i.test(plain)) q += 0.35;
+  return q;
+}
+function scoreFigure(f, opt, article) {
+  const plain = plainCaption(f.caption);
+  const L = plain.length, words = plain.split(/\s+/).filter(Boolean).length;
+  if (L < 14 || L > (opt.maxCap || 240) || words < 4) return -1;
+  if (BAD_FILE.test(f.file)) return -1;
+  if (!opt.maps && (MAP_FILE.test(f.file) || /\b(map|locator map|location of)\b/i.test(plain))) return -1;
+  if (f.w && f.w < (opt.minPx || 0)) return -1;
+  if (f.dw && f.dw < 60) return -1;
+  if (/\.(webm|ogv|ogg|mp3|wav|flac|mid|opus)$/i.test(f.file)) return -1;
+  if (/\.(pdf|djvu|tiff?)$/i.test(f.file)) return -1;
+  let s = 1 + captionQuality(plain, article);
+  if (L > 170) s -= 0.3;
+  if (f.kind === "infobox") s -= 0.3;
+  if (/\.jpe?g$/i.test(f.file)) s += 0.2;
+  if (f.w >= 1500) s += 0.2;
+  return s;
+}
+
+const figCache = new Map();
+async function articleFigures(lang, title, front) {
+  const key = lang + "|" + title;
+  if (figCache.has(key)) return figCache.get(key);
+  const p = (async () => {
+    const j = await api(lang, { action: "parse", page: title, prop: "text", redirects: "1", disableeditsection: "1", disablelimitreport: "1", disabletoc: "1" }, front);
+    return { title: j.parse.title, figs: extractFigures(j.parse.text) };
+  })();
+  figCache.set(key, p);
+  p.catch(() => figCache.delete(key));
+  return p;
+}
+
+function stripHtml(s) {
+  if (!s) return "";
+  const d = new DOMParser().parseFromString("<div>" + s + "</div>", "text/html");
+  return (d.body.textContent || "").replace(/\s+/g, " ").trim();
+}
+// Rewrite a thumbnail URL to a standard width (Wikimedia rejects others)
+function stdThumb(u, want, origW) {
+  if (!u) return u;
+  const m = u.match(/\/((?:lossy-)?(?:page\d+-)?)(\d+)px-[^/]*$/);
+  if (!m || THUMB_STEPS.includes(+m[2])) return u;
+  let step = THUMB_STEPS.find(x => x >= want) || 3840;
+  if (origW && step >= origW && !/\.svg/i.test(u)) step = THUMB_STEPS.filter(x => x < origW).pop() || 20;
+  return u.replace(/\/((?:lossy-)?(?:page\d+-)?)(\d+)px-/, (x, pre) => "/" + pre + step + "px-");
+}
+function thumbTemplate(thumburl) {
+  if (!thumburl || !/\/thumb\//.test(thumburl)) return null;
+  const q = thumburl.indexOf("?"), base = q >= 0 ? thumburl.slice(0, q) : thumburl;
+  const i = base.lastIndexOf("/"), last = base.slice(i + 1);
+  if (!/(^|-)\d+px-/.test(last)) return null;
+  return base.slice(0, i + 1) + last.replace(/(^|-)(\d+)px-/, "$1{w}px-");
+}
+const infoCache = new Map();
+async function imageInfo(lang, files, front) {
+  const need = files.filter(f => !infoCache.has(lang + "|" + f));
+  for (let i = 0; i < need.length; i += 40) {
+    const batch = need.slice(i, i + 40);
+    const j = await api(lang, { action: "query", prop: "imageinfo", titles: batch.join("|"), iiprop: "url|size|mime|extmetadata", iiurlwidth: "960", iiextmetadatafilter: "Artist|LicenseShortName|Credit|AttributionRequired" }, front);
+    const norm = new Map(); (j.query.normalized || []).forEach(n => norm.set(n.to, n.from));
+    (j.query.pages || []).forEach(p => {
+      const ii = p.imageinfo && p.imageinfo[0];
+      const from = norm.get(p.title) || p.title;
+      const val = ii ? {
+        file: p.title, w: ii.width, h: ii.height, mime: ii.mime, size: ii.size,
+        url: (ii.url || "").split("?")[0], tmpl: thumbTemplate(ii.thumburl),
+        descUrl: ii.descriptionurl || "",
+        artist: stripHtml(ii.extmetadata && ii.extmetadata.Artist && ii.extmetadata.Artist.value).slice(0, 140),
+        license: stripHtml(ii.extmetadata && ii.extmetadata.LicenseShortName && ii.extmetadata.LicenseShortName.value)
+      } : null;
+      infoCache.set(lang + "|" + from, val); infoCache.set(lang + "|" + p.title, val);
+    });
+    batch.forEach(f => { if (!infoCache.has(lang + "|" + f)) infoCache.set(lang + "|" + f, null); });
+  }
+  const out = {}; files.forEach(f => out[f] = infoCache.get(lang + "|" + f) || null); return out;
+}
+
+let factSeq = 0;
+function newId() { return "f" + Date.now().toString(36) + (factSeq++).toString(36) + Math.random().toString(36).slice(2, 6); }
+function makeFact(lang, article, fig, info) {
+  info = info || {};
+  return {
+    id: newId(), lang, article, file: info.file || fig.file, caption: fig.caption, orig: fig.caption,
+    w: info.w || fig.w, h: info.h || fig.h, mime: info.mime || fig.mime || "image/jpeg", url: info.url || fig.url, tmpl: info.tmpl || fig.tmpl,
+    descUrl: info.descUrl || fig.descUrl, artist: info.artist || "", license: info.license || "", size: info.size || 0,
+    fx: 0.5, fy: 0.5, zoom: 1, locked: false
+  };
+}
+// Fill in author + licence for many tiles with one batched API call per 40 files.
+async function fetchCredits(items) {
+  const need = items.filter(it => it && !it.sample && !it.license && !it.creditTried);
+  const byLang = {};
+  need.forEach(it => { (byLang[it.lang] = byLang[it.lang] || []).push(it); it.creditTried = true; });
+  let changed = false;
+  for (const [lang, list] of Object.entries(byLang)) {
+    try {
+      const info = await imageInfo(lang, [...new Set(list.map(it => it.file))]);
+      list.forEach(it => { const i = info[it.file]; if (i) { it.artist = i.artist || it.artist; it.license = i.license || it.license; it.descUrl = i.descUrl || it.descUrl; if (i.size) it.size = i.size; changed = true; } });
+    } catch (e) { list.forEach(it => { it.creditTried = false; }); }
+  }
+  return changed;
+}
+
+// Pick an image URL at a standard width for a needed pixel width.
+function srcFor(it, px) {
+  const raster = /^image\/(jpeg|png|gif|webp)$/.test(it.mime || "");
+  let b = THUMB_STEPS.find(x => x >= px) || 3840;
+  if (!it.tmpl) return { url: it.url, w: it.w, h: it.h };
+  if (raster && b >= it.w) {
+    if (it.w <= 4200 && (!it.size || it.size < 25e6)) return { url: it.url, w: it.w, h: it.h };
+    b = THUMB_STEPS.filter(x => x < it.w).pop() || 120;
+  } else if (!raster && it.mime !== "image/svg+xml" && b >= it.w) {
+    b = THUMB_STEPS.filter(x => x < it.w).pop() || 120;
+  }
+  return { url: it.tmpl.replace("{w}", b), w: b, h: Math.max(1, Math.round(it.h * b / it.w)) };
+}
+
+// ----- random fact source -----
+const FactSource = {
+  cfgKey: "", titles: [], pool: [], filling: 0, waiters: [], recent: new Set(), cfg: null,
+  configure(cfg) {
+    const k = JSON.stringify(cfg);
+    if (k === this.cfgKey) return;
+    this.cfgKey = k; this.cfg = cfg; this.titles = []; this.pool = []; this.gen = (this.gen || 0) + 1;
+  },
+  async refillTitles() {
+    const c = this.cfg, gen = this.gen;
+    if (this._tp) return this._tp;
+    this._tp = (async () => {
+      let pages;
+      const q = [];
+      if (c.source === "topic" && c.query.trim()) q.push(c.query.trim());
+      if (c.source === "category" && c.query.trim()) q.push('deepcat:"' + c.query.trim().replace(/^category:/i, "").replace(/"/g, "") + '"');
+      if (c.quality) q.push('hastemplate:"Featured article|Good article"');
+      if (q.length) {
+        const j = await api(c.lang, { action: "query", generator: "search", gsrsearch: q.join(" "), gsrnamespace: "0", gsrsort: "random", gsrlimit: "50", prop: "pageimages|pageprops", piprop: "name", ppprop: "disambiguation" });
+        pages = (j.query && j.query.pages) || [];
+        if (!pages.length) throw new Error("No articles match that " + (c.source === "category" ? "category" : "search") + ".");
+      } else {
+        const j = await api(c.lang, { action: "query", generator: "random", grnnamespace: "0", grnlimit: "50", prop: "pageimages|pageprops", piprop: "name", ppprop: "disambiguation" });
+        pages = (j.query && j.query.pages) || [];
+      }
+      if (gen !== this.gen) return;
+      const keep = pages.filter(p => p.pageimage && !(p.pageprops && "disambiguation" in p.pageprops) && !BAD_FILE.test(p.pageimage.replace(/_/g, " ")));
+      for (let i = keep.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keep[i], keep[j]] = [keep[j], keep[i]]; }
+      this.titles.push(...keep.map(p => p.title));
+    })();
+    try { await this._tp; } finally { this._tp = null; }
+  },
+  async make(exclude) {
+    const c = this.cfg, gen = this.gen;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (gen !== this.gen) throw new Error("stale");
+      if (!this.titles.length) await this.refillTitles();
+      const title = this.titles.shift();
+      if (!title) continue;
+      if (exclude.articles.has(c.lang + "|" + title) || this.recent.has(c.lang + "|" + title)) continue;
+      let art;
+      try { art = await articleFigures(c.lang, title); } catch (e) { if (e.status === 429) throw e; continue; }
+      const cands = art.figs.map(f => ({ f, s: scoreFigure(f, c, art.title) })).filter(x => x.s > (c.strict === false ? 0 : 1.15) && !exclude.files.has(x.f.file));
+      if (!cands.length) continue;
+      let tot = cands.reduce((a, x) => a + x.s ** 3, 0), r = Math.random() * tot, pick = cands[0];
+      for (const x of cands) { r -= x.s ** 3; if (r <= 0) { pick = x; break; } }
+      if (!pick.f.url || (c.minPx && pick.f.w && pick.f.w < c.minPx)) continue;
+      if (gen !== this.gen) throw new Error("stale");
+      this.recent.add(c.lang + "|" + art.title);
+      return makeFact(c.lang, art.title, pick.f, null);
+    }
+    throw new Error("Couldn't find a suitable image after many tries. Loosen the filters?");
+  },
+  // Get one fact, preferring the prefetched pool.
+  async take(exclude) {
+    while (this.pool.length) {
+      const f = this.pool.shift();
+      if (!exclude.files.has(f.file) && !exclude.articles.has(f.lang + "|" + f.article)) { this.prefetch(exclude); return f; }
+    }
+    const f = await this.make(exclude);
+    return f;
+  },
+  prefetch(exclude, target = 2) {
+    const gen = this.gen;
+    while (this.pool.length + this.filling < target) {
+      this.filling++;
+      this.make(exclude).then(f => { if (gen === this.gen) this.pool.push(f); }).catch(() => { }).finally(() => { this.filling--; });
+    }
+  }
+};
+
+async function searchArticles(lang, q) {
+  const j = await api(lang, { action: "query", generator: "search", gsrsearch: q, gsrnamespace: "0", gsrlimit: "20", prop: "pageimages|description", piprop: "thumbnail", pithumbsize: "120" }, true);
+  const pages = (j.query && j.query.pages) || [];
+  return pages.sort((a, b) => a.index - b.index).map(p => ({ title: p.title, desc: p.description || "", thumb: p.thumbnail ? p.thumbnail.source : null }));
+}
+function parseWikiLink(s) {
+  const m = String(s).trim().match(/^https?:\/\/([a-z\-]+)\.(?:m\.)?wikipedia\.org\/wiki\/([^?#]+)/i);
+  if (!m) return null;
+  try { return { lang: m[1].toLowerCase(), title: decodeURIComponent(m[2]).replace(/_/g, " ") }; } catch (e) { return null; }
+}
+
+// ===================== Sizes, themes, text =====================
+const SIZES = [
+  { g: "US poster", items: [["8.5x11", "Letter", 8.5, 11], ["11x14", "11 × 14", 11, 14], ["11x17", "Tabloid 11 × 17", 11, 17], ["12x18", "12 × 18", 12, 18], ["16x20", "16 × 20", 16, 20], ["18x24", "18 × 24", 18, 24], ["20x30", "20 × 30", 20, 30], ["24x36", "24 × 36", 24, 36], ["27x40", "27 × 40 (movie one-sheet)", 27, 40], ["36x48", "36 × 48", 36, 48], ["40x60", "40 × 60", 40, 60]] },
+  { g: "ISO (A series)", items: [["a4", "A4", 8.27, 11.69], ["a3", "A3", 11.69, 16.54], ["a2", "A2", 16.54, 23.39], ["a1", "A1", 23.39, 33.11], ["a0", "A0", 33.11, 46.81], ["b1", "B1", 27.83, 39.37]] },
+  { g: "Other", items: [["custom", "Custom size…", 0, 0]] }
+];
+const SIZE_MAP = {}; SIZES.forEach(g => g.items.forEach(([id, name, w, h]) => SIZE_MAP[id] = { id, name, w, h }));
+
+const THEMES = {
+  wiki: { name: "Wikipedia", bg: "#ffffff", frame: "#f8f9fa", border: "#c8ccd1", imgBorder: "#c8ccd1", ink: "#202122", muted: "#54595d", rule: "#a2a9b1", framed: true },
+  clean: { name: "Clean white", bg: "#ffffff", frame: null, border: null, imgBorder: null, ink: "#202122", muted: "#54595d", rule: "#202122", framed: false },
+  night: { name: "Night", bg: "#101418", frame: "#1b1f24", border: "#3b4148", imgBorder: "#3b4148", ink: "#eaecf0", muted: "#a2a9b1", rule: "#54595d", framed: true },
+  paper: { name: "Newsprint", bg: "#f4f1ea", frame: "#fbfaf6", border: "#c9c3b5", imgBorder: "#c9c3b5", ink: "#1d1b17", muted: "#5a554b", rule: "#8c8577", framed: true }
+};
+
+// Everything printed on the poster is set in Times New Roman (Tinos is its metric twin where it isn't installed).
+const CAP_FONT = '"Times New Roman", Times, Tinos, "Liberation Serif", serif';
+const TITLE_FONT = CAP_FONT;
+
+// Parse "*italic*" markers into runs
+function capRuns(s) {
+  const runs = []; let it = false, buf = "";
+  for (const ch of String(s || "")) {
+    if (ch === "*") { if (buf) runs.push({ t: buf, it }); buf = ""; it = !it; } else buf += ch;
+  }
+  if (buf) runs.push({ t: buf, it });
+  return runs;
+}
+
+const Measure = {
+  ctx: null, cache: new Map(),
+  init() { if (!this.ctx) { const c = document.createElement("canvas"); c.width = c.height = 4; this.ctx = c.getContext("2d"); } },
+  // width in em units (relative to font size)
+  em(text, italic, family) {
+    const k = (italic ? "i" : "n") + text;
+    let v = this.cache.get(k);
+    if (v === undefined) {
+      this.init();
+      this.ctx.font = (italic ? "italic " : "") + "400 100px " + (family || CAP_FONT);
+      v = this.ctx.measureText(text).width / 100;
+      if (this.cache.size > 60000) this.cache.clear();
+      this.cache.set(k, v);
+    }
+    return v;
+  },
+  reset() { this.cache.clear(); }
+};
+
+// Wrap caption runs into lines. widths in em. firstIndent reserves room on line 1 (magnify icon).
+const wrapCache = new Map();
+function wrapCaption(text, maxEm, firstIndent, maxLines) {
+  const key = text + "\u0000" + maxEm.toFixed(3) + "|" + firstIndent.toFixed(3) + "|" + maxLines;
+  const hit = wrapCache.get(key); if (hit) return hit;
+  const words = [];
+  for (const r of capRuns(text)) {
+    const parts = r.t.split(/(\s+)/);
+    for (const p of parts) {
+      if (!p) continue;
+      if (/^\s+$/.test(p)) { if (words.length) words[words.length - 1].sp = true; continue; }
+      words.push({ t: p, it: r.it, w: Measure.em(p, r.it), sp: false });
+    }
+  }
+  const spW = Measure.em(" ", false);
+  const lines = []; let cur = [], x = 0, lim = maxEm - firstIndent;
+  const push = () => { lines.push({ segs: cur, w: x }); cur = []; x = 0; lim = maxEm; };
+  for (let i = 0; i < words.length; i++) {
+    let w = words[i];
+    const prevSp = cur.length && cur[cur.length - 1].sp ? spW : 0;
+    if (cur.length && x + prevSp + w.w > lim) push();
+    if (!cur.length && w.w > lim) {
+      // hard-break a very long word
+      let s = w.t;
+      while (s.length > 1 && Measure.em(s, w.it) > lim) {
+        let n = s.length - 1; while (n > 1 && Measure.em(s.slice(0, n) + "-", w.it) > lim) n--;
+        const part = s.slice(0, n) + "-";
+        cur.push({ t: part, it: w.it, x: 0, w: Measure.em(part, w.it), sp: false }); x = Measure.em(part, w.it); push();
+        s = s.slice(n);
+      }
+      w = { t: s, it: w.it, w: Measure.em(s, w.it), sp: w.sp };
+    }
+    const gap = cur.length && cur[cur.length - 1].sp ? spW : 0;
+    cur.push({ t: w.t, it: w.it, x: x + gap, w: w.w, sp: w.sp });
+    x += gap + w.w;
+  }
+  if (cur.length) push();
+  let out = lines;
+  if (maxLines && lines.length > maxLines) {
+    out = lines.slice(0, maxLines);
+    const last = out[maxLines - 1], ell = Measure.em("…", false), lineLim = maxLines === 1 ? maxEm - firstIndent : maxEm;
+    let segs = last.segs.slice();
+    while (segs.length && segs[segs.length - 1].x + segs[segs.length - 1].w + ell > lineLim) {
+      const s = segs.pop();
+      if (!segs.length) { let t = s.t; while (t.length > 1 && Measure.em(t, s.it) + ell > lineLim) t = t.slice(0, -1); segs.push({ ...s, t, w: Measure.em(t, s.it) }); break; }
+    }
+    const tail = segs[segs.length - 1];
+    if (tail) { tail.t = tail.t.replace(/[,;:.\-–—]+$/, "") + "…"; tail.w = Measure.em(tail.t, tail.it); }
+    out[maxLines - 1] = { segs, w: tail ? tail.x + tail.w : 0, cut: true };
+  }
+  if (wrapCache.size > 20000) wrapCache.clear();
+  wrapCache.set(key, out);
+  return out;
+}
+
+// ===================== Layout (all in inches) =====================
+function posterDims(s) {
+  let w, h;
+  if (s.size === "custom") { w = Math.max(2, +s.customW || 24); h = Math.max(2, +s.customH || 36); }
+  else { const z = SIZE_MAP[s.size] || SIZE_MAP["24x36"]; w = z.w; h = z.h; }
+  if ((s.orient === "landscape") !== (w > h)) [w, h] = [h, w];
+  return { PW: w, PH: h };
+}
+
+function themeOf(s) { return THEMES[s.theme] || THEMES.wiki; }
+
+// metrics in inches for a caption font size fs (inches)
+function tileMetrics(s, fsIn) {
+  const T = themeOf(s), em = fsIn;
+  const framed = T.framed && s.frames !== false;
+  const bw = framed ? Math.max(em * 0.075, 0.6 / 72) : 0;
+  const fp = framed ? em * 0.25 : 0;
+  return {
+    em, framed, bw, fp,
+    ib: framed ? bw : 0,                         // image border
+    capPadX: framed ? em * 0.25 : 0,
+    capPadTop: framed ? em * 0.32 : em * 0.45,
+    capPadBot: framed ? em * 0.36 : em * 0.05,
+    lh: em * 1.36
+  };
+}
+// horizontal / vertical fixed overhead of one tile (outside image + caption lines)
+function overheads(m) {
+  const ox = 2 * (m.bw + m.fp + m.ib);
+  const oy = 2 * (m.bw + m.fp) + 2 * m.ib + m.capPadTop + m.capPadBot;
+  return { ox, oy };
+}
+
+function capLines(item, widthIn, m, maxLines) {
+  if (!item) return [];
+  const capW = widthIn - 2 * (m.bw + m.fp) - 2 * m.capPadX;
+  if (capW <= m.em * 2) return [];
+  const text = item.caption || "";
+  if (!text.trim()) return [];
+  return wrapCaption(text, capW / m.em, 0, maxLines);
+}
+
+function aspectOf(it) {
+  if (!it || !it.w || !it.h) return 1.4;
+  return Math.min(2.4, Math.max(0.45, it.w / it.h));
+}
+
+function autoFont(s, W, H, n) {
+  let typW;
+  if (s.layout === "grid") typW = (W - (s.gridCols - 1) * s.gap) / Math.max(1, s.gridCols);
+  else typW = Math.sqrt((W * H) / Math.max(1, n) * 1.35);
+  const pt = Math.min(54, Math.max(6, typW * 72 * 0.05)) * (s.capScale || 1);
+  return pt / 72;
+}
+
+function headerBlock(s, PW, PH, W) {
+  if (!s.header) return { h: 0 };
+  const titleIn = Math.min(PW, PH) * 0.055 * (s.titleScale || 1);
+  const subIn = titleIn * 0.3;
+  const h = titleIn * 1.05 + titleIn * 0.22 + subIn * 1.5 + titleIn * 0.35;
+  return { h, titleIn, subIn };
+}
+function footerBlock(s, fsIn) {
+  if (!s.footer) return { h: 0 };
+  const f = Math.max(5 / 72, fsIn * 0.62);
+  return { h: f * 2.2, f };
+}
+
+function computeLayout(p) {
+  const s = p.settings, items = p.items;
+  const { PW, PH } = posterDims(s);
+  const M = Math.max(0, +s.margin || 0);
+  const W = Math.max(1, PW - 2 * M);
+  const n = items.length;
+  const fsIn = autoFont(s, W, PH - 2 * M, n);
+  const m = tileMetrics(s, fsIn);
+  const head = headerBlock(s, PW, PH, W);
+  const foot = footerBlock(s, fsIn);
+  const x0 = M, y0 = M + head.h;
+  const H = Math.max(1, PH - 2 * M - head.h - foot.h);
+  const g = Math.max(0, +s.gap || 0);
+  const maxL = s.maxLines || 0;
+  const { ox, oy } = overheads(m);
+  let tiles = [], crop = 1, warn = "";
+  const A = items.map(it => s.layout === "rows" ? Math.max(0.75, aspectOf(it)) : aspectOf(it));
+
+  if (s.layout === "grid") {
+    const C = Math.max(1, s.gridCols | 0), R = Math.max(1, Math.ceil(n / C));
+    const cw = (W - (C - 1) * g) / C, ch = (H - (R - 1) * g) / R;
+    for (let r = 0; r < R; r++) {
+      let band = 0; const rowLines = [];
+      for (let c = 0; c < C; c++) { const i = r * C + c; if (i >= n) break; const L = capLines(items[i], cw, m, maxL); rowLines.push(L); band = Math.max(band, L.length); }
+      const ih = ch - oy - band * m.lh;
+      if (ih < ch * 0.25) warn = "Captions are crowding the images. Use fewer rows, smaller captions or fewer caption lines.";
+      for (let c = 0; c < C; c++) {
+        const i = r * C + c; if (i >= n) break;
+        tiles.push(tileBox(i, x0 + c * (cw + g), y0 + r * (ch + g), cw, Math.max(ih, ch * 0.15), rowLines[c], band, m));
+      }
+    }
+  } else if (s.layout === "masonry") {
+    let best = null;
+    const est = Math.max(1, Math.round(Math.sqrt(n * (W / H) / 1.1)));
+    for (let C = Math.max(1, est - 3); C <= Math.min(n, est + 3, 14); C++) {
+      const cw = (W - (C - 1) * g) / C;
+      if (cw < m.em * 6) continue;
+      const cols = Array.from({ length: C }, () => ({ idx: [], ih: 0, fixed: 0 }));
+      const lines = [];
+      for (let i = 0; i < n; i++) {
+        const L = capLines(items[i], cw, m, maxL); lines[i] = L;
+        const ih = (cw - ox) / A[i], th = ih + oy + L.length * m.lh;
+        let k = 0, kb = Infinity;
+        cols.forEach((col, ci) => { const t = col.ih + col.fixed + (col.idx.length ? g : 0); if (t < kb - 1e-9) { kb = t; k = ci; } });
+        const col = cols[k]; if (col.idx.length) col.fixed += g; col.idx.push(i); col.ih += ih; col.fixed += oy + L.length * m.lh;
+      }
+      let worst = 0, sum = 0, empty = 0;
+      cols.forEach(col => { if (!col.idx.length) { empty++; return; } col.k = (H - col.fixed) / col.ih; const lk = col.k > 0 ? Math.abs(Math.log(col.k)) : 9; worst = Math.max(worst, lk); sum += lk; });
+      const score = worst + sum / C + empty * 5 + Math.abs(C - est) * 0.04;
+      if (!best || score < best.score) best = { score, C, cw, cols, lines };
+    }
+    if (!best) { best = { C: 1, cw: W, cols: [{ idx: items.map((_, i) => i), ih: 1, fixed: 0, k: 1 }], lines: items.map(() => []) }; }
+    best.cols.forEach((col, ci) => {
+      let y = y0; const k = Math.max(0.2, col.k || 1);
+      if (col.k < 0.55 || col.k > 1.9) warn = "Some images are cropped heavily. Try another tile count, or Auto-arrange.";
+      col.idx.forEach(i => {
+        const ih = (best.cw - ox) / A[i] * k;
+        const t = tileBox(i, x0 + ci * (best.cw + g), y, best.cw, ih, best.lines[i], best.lines[i].length, m);
+        tiles.push(t); y += t.h + g;
+      });
+    });
+    tiles.sort((a, b) => a.i - b.i);
+    crop = best.cols.reduce((mx, c) => Math.max(mx, c.k ? Math.abs(Math.log(c.k)) : 0), 0);
+  } else {
+    // justified rows: choose row breaks so every row has similar height and the stack fills H
+    const pre = [0]; for (let i = 0; i < n; i++) pre.push(pre[i] + A[i]);
+    const rowIH = (s0, e) => (W - (e - s0 - 1) * g - (e - s0) * ox) / (pre[e] - pre[s0]);
+    const est = Math.max(1, Math.round(Math.sqrt(n * (H / W) * 1.3)));
+    const minW = Math.min(m.em * 9.5, W / 3);
+    let best = null;
+    for (let R = Math.max(1, est - 4); R <= Math.min(n, est + 4); R++) {
+      const T = (H - (R - 1) * g - R * (oy + 2.2 * m.lh)) / R;
+      if (T <= 0) continue;
+      // dp[r][e] = min cost of placing items[0..e) in r rows
+      const dp = Array.from({ length: R + 1 }, () => new Float64Array(n + 1).fill(Infinity));
+      const bk = Array.from({ length: R + 1 }, () => new Int32Array(n + 1));
+      dp[0][0] = 0;
+      for (let r = 1; r <= R; r++) {
+        for (let e = r; e <= n - (R - r); e++) {
+          let minA = Infinity;
+          for (let s0 = e - 1; s0 >= r - 1; s0--) {
+            minA = Math.min(minA, A[s0]);
+            if (dp[r - 1][s0] === Infinity) continue;
+            const ih = rowIH(s0, e);
+            if (ih <= 0) break;
+            // penalise rows whose narrowest tile is too thin for a readable caption
+            const narrow = Math.max(0, (minW - (minA * ih + ox)) / minW);
+            const c = dp[r - 1][s0] + ((ih - T) / T) ** 2 + 10 * narrow * narrow;
+            if (c < dp[r][e]) { dp[r][e] = c; bk[r][e] = s0; }
+          }
+        }
+      }
+      if (dp[R][n] === Infinity) continue;
+      const rows = []; let e = n;
+      for (let r = R; r >= 1; r--) { const s0 = bk[r][e]; rows.unshift([s0, e]); e = s0; }
+      let sumIH = 0, fixed = (R - 1) * g; const rl = [];
+      rows.forEach(([a, b]) => {
+        const ih = rowIH(a, b); sumIH += ih;
+        let band = 0; const L = [];
+        for (let i = a; i < b; i++) { const w = A[i] * ih + ox; const ls = capLines(items[i], w, m, maxL); L.push(ls); band = Math.max(band, ls.length); }
+        fixed += oy + band * m.lh; rl.push({ a, b, ih, L, band });
+      });
+      const k = (H - fixed) / sumIH;
+      let narrowSum = 0;
+      rl.forEach(row => { for (let i = row.a; i < row.b; i++) { const w = A[i] * row.ih + ox; if (w < minW) narrowSum += ((minW - w) / minW) ** 2; } });
+      const score = (k > 0 ? Math.abs(Math.log(k)) : 9) + 0.6 * dp[R][n] / R + 1.0 * narrowSum;
+      if (!best || score < best.score) best = { score, k, rl };
+    }
+    if (best) {
+      let y = y0; const k = Math.max(0.2, best.k);
+      crop = Math.abs(Math.log(Math.max(0.01, best.k)));
+      if (best.k < 0.55 || best.k > 1.9) warn = best.k < 0.55 ? "Tiles are cramped: images will be cropped a lot. Use fewer tiles or smaller captions." : "Images are stretched tall to fill the page. Add tiles or enlarge captions.";
+      best.rl.forEach(row => {
+        let x = x0; let rowH = 0;
+        for (let i = row.a; i < row.b; i++) {
+          const w = A[i] * row.ih + ox;
+          const t = tileBox(i, x, y, w, row.ih * k, row.L[i - row.a], row.band, m);
+          tiles.push(t); x += w + g; rowH = t.h;
+        }
+        y += rowH + g;
+      });
+    } else warn = "Too many tiles for this poster size.";
+  }
+  return { PW, PH, M, x0, y0, W, H, fsIn, m, head, foot, tiles, crop, warn, theme: themeOf(s), s, items };
+}
+
+function tileBox(i, x, y, w, ih, lines, band, m) {
+  const fr = m.bw + m.fp;
+  const img = { x: x + fr + m.ib, y: y + fr + m.ib, w: w - 2 * (fr + m.ib), h: Math.max(0.05, ih) };
+  const capY = img.y + img.h + m.ib + m.capPadTop;
+  const h = 2 * fr + 2 * m.ib + img.h + m.capPadTop + band * m.lh + m.capPadBot;
+  return { i, x, y, w, h, img, cap: { x: x + fr + m.capPadX, y: capY, w: w - 2 * (fr + m.capPadX), lines: lines || [] } };
+}
+
+// Cover-crop rectangle inside a source of size (sw, sh) for a box (bw, bh), with focus + zoom
+function coverRect(sw, sh, bw, bh, fx, fy, zoom) {
+  const ba = bw / bh, sa = sw / sh;
+  let cw, ch;
+  if (sa > ba) { ch = sh; cw = sh * ba; } else { cw = sw; ch = sw / ba; }
+  const z = Math.max(1, zoom || 1); cw /= z; ch /= z;
+  const cx = Math.min(sw - cw / 2, Math.max(cw / 2, (fx == null ? 0.5 : fx) * sw));
+  const cy = Math.min(sh - ch / 2, Math.max(ch / 2, (fy == null ? 0.5 : fy) * sh));
+  return { sx: cx - cw / 2, sy: cy - ch / 2, sw: cw, sh: ch };
+}
+
+// ===================== Canvas renderer (shared by preview and export) =====================
+// L: layout in inches. o: { k: px per inch, ox, oy: px offset of the trim box, bg: fill whole canvas,
+//   src(i) -> {img, w, h} | null, exact(i) -> bitmap already cropped to the box, y0/y1: px band to draw,
+//   preview: {sel, hover, drag, drop, lowres:Set, locked:Set}, numbers }
+function drawPoster(ctx, L, o) {
+  const k = o.k, T = L.theme, s = L.s, m = L.m;
+  const X = v => o.ox + v * k, Y = v => o.oy + v * k;
+  const bandY0 = o.y0 == null ? -Infinity : o.y0, bandY1 = o.y1 == null ? Infinity : o.y1;
+  ctx.save();
+  if (o.fill) { ctx.fillStyle = s.bg || T.bg; ctx.fillRect(o.fill[0], o.fill[1], o.fill[2], o.fill[3]); }
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.textBaseline = "alphabetic";
+
+  // header
+  if (L.head.h && Y(L.M + L.head.h) > bandY0 && Y(L.M) < bandY1) {
+    const t = (s.title || "").trim() || "Did you know…";
+    const ti = L.head.titleIn, base = L.M + ti * 0.95;
+    ctx.fillStyle = s.ink || T.ink;
+    ctx.font = "400 " + (ti * k) + "px " + TITLE_FONT;
+    fitText(ctx, t, X(L.M), Y(base), L.W * k);
+    const ry = L.M + ti * 1.22;
+    ctx.fillStyle = T.rule; ctx.fillRect(X(L.M), Y(ry), L.W * k, Math.max(1, (0.9 / 72) * k));
+    if ((s.subtitle || "").trim()) {
+      ctx.fillStyle = T.muted; ctx.font = "400 " + (L.head.subIn * k) + "px " + CAP_FONT;
+      fitText(ctx, s.subtitle.trim(), X(L.M), Y(ry + L.head.subIn * 1.45), L.W * k);
+    }
+  }
+  // footer
+  if (L.foot.h) {
+    const fy = L.PH - L.M - L.foot.h * 0.25;
+    if (Y(fy) > bandY0 - 100 && Y(fy - L.foot.f) < bandY1) {
+      ctx.fillStyle = T.muted; ctx.font = "400 " + (L.foot.f * k) + "px " + CAP_FONT;
+      const txt = (s.footerText || "").trim() || "Images and captions from Wikipedia and Wikimedia Commons, used under their free licences (credits in the accompanying file).";
+      fitText(ctx, txt, X(L.M), Y(fy), L.W * k);
+    }
+  }
+
+  const pv = o.preview;
+  for (const t of L.tiles) {
+    const ty0 = Y(t.y), ty1 = Y(t.y + t.h);
+    if (ty1 < bandY0 - 2 || ty0 > bandY1 + 2) continue;
+    if (pv && pv.drag === t.i) ctx.globalAlpha = 0.35;
+    drawTile(ctx, L, t, o, X, Y);
+    ctx.globalAlpha = 1;
+  }
+  if (pv) drawOverlays(ctx, L, o, X, Y);
+  ctx.restore();
+}
+
+function fitText(ctx, text, x, y, maxW) {
+  let w = ctx.measureText(text).width;
+  if (w <= maxW) { ctx.fillText(text, x, y); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(maxW / w, 1); ctx.fillText(text, 0, 0); ctx.restore();
+}
+
+function drawTile(ctx, L, t, o, X, Y) {
+  const k = o.k, T = L.theme, m = L.m, s = L.s;
+  const px = v => v * k;
+  if (m.framed) {
+    ctx.fillStyle = T.frame; ctx.fillRect(X(t.x), Y(t.y), px(t.w), px(t.h));
+    const b = Math.max(px(m.bw), 0.6);
+    ctx.fillStyle = T.border;
+    ctx.fillRect(X(t.x), Y(t.y), px(t.w), b); ctx.fillRect(X(t.x), Y(t.y + t.h) - b, px(t.w), b);
+    ctx.fillRect(X(t.x), Y(t.y), b, px(t.h)); ctx.fillRect(X(t.x + t.w) - b, Y(t.y), b, px(t.h));
+  }
+  const im = t.img, bx = X(im.x), by = Y(im.y), bw = px(im.w), bh = px(im.h);
+  const it = L.items ? L.items[t.i] : null;
+  let drew = false;
+  const ex = o.exact && o.exact(t.i);
+  if (ex) { ctx.drawImage(ex, Math.round(bx), Math.round(by), Math.round(bx + bw) - Math.round(bx), Math.round(by + bh) - Math.round(by)); drew = true; }
+  else {
+    const sr = o.src && o.src(t.i);
+    if (sr && sr.img) {
+      const c = coverRect(sr.w, sr.h, bw, bh, it ? it.fx : 0.5, it ? it.fy : 0.5, it ? it.zoom : 1);
+      ctx.drawImage(sr.img, c.sx, c.sy, c.sw, c.sh, bx, by, bw, bh); drew = true;
+    }
+  }
+  if (!drew) {
+    ctx.fillStyle = L.theme === THEMES.night ? "#2a2f36" : "#eaecf0"; ctx.fillRect(bx, by, bw, bh);
+    if (o.preview && bw > 30) {
+      ctx.fillStyle = L.theme === THEMES.night ? "#72777d" : "#a2a9b1";
+      ctx.font = "400 " + Math.max(9, Math.min(14, bw / 12)) + "px " + CAP_FONT;
+      ctx.textAlign = "center"; ctx.fillText(it ? "Loading image…" : "Finding a fact…", bx + bw / 2, by + bh / 2 + 4); ctx.textAlign = "left";
+    }
+  }
+  if (m.ib) {
+    const b = Math.max(px(m.ib), 0.6);
+    ctx.fillStyle = T.imgBorder;
+    ctx.fillRect(bx - b, by - b, bw + 2 * b, b); ctx.fillRect(bx - b, by + bh, bw + 2 * b, b);
+    ctx.fillRect(bx - b, by, b, bh); ctx.fillRect(bx + bw, by, b, bh);
+  }
+  // caption
+  const em = m.em, cap = t.cap, lines = cap.lines;
+  if (lines.length) {
+    ctx.fillStyle = s.ink || T.ink;
+    const fpx = em * k;
+    let lastFont = "";
+    for (let j = 0; j < lines.length; j++) {
+      const base = cap.y + j * m.lh + (m.lh - 1.107 * em) / 2 + 0.891 * em;
+      for (const sg of lines[j].segs) {
+        const f = (sg.it ? "italic " : "") + "400 " + fpx + "px " + CAP_FONT;
+        if (f !== lastFont) { ctx.font = f; lastFont = f; }
+        ctx.fillText(sg.t, X(cap.x + sg.x * em), Y(base));
+      }
+    }
+  }
+  if (s.numbers) {
+    const sz = Math.max(px(em * 1.55), 8), n = String(t.i + 1);
+    ctx.fillStyle = "rgba(32,33,34,0.9)"; ctx.fillRect(bx, by, sz * (n.length > 2 ? 1.4 : n.length > 1 ? 1.15 : 1), sz);
+    ctx.fillStyle = "#ffffff"; ctx.font = "700 " + (sz * 0.62) + "px " + CAP_FONT; ctx.textAlign = "center";
+    ctx.fillText(n, bx + sz * (n.length > 2 ? 0.7 : n.length > 1 ? 0.575 : 0.5), by + sz * 0.72); ctx.textAlign = "left";
+  }
+}
+
+function drawOverlays(ctx, L, o, X, Y) {
+  const pv = o.preview, k = o.k;
+  const box = (t, inset) => [X(t.x) - inset, Y(t.y) - inset, t.w * k + 2 * inset, t.h * k + 2 * inset];
+  for (const t of L.tiles) {
+    const bx = X(t.img.x), by = Y(t.img.y), bw = t.img.w * k, bh = t.img.h * k;
+    if (pv.locked && pv.locked.has(t.i)) badge(ctx, bx + bw - 22, by + 4, "lock");
+    if (pv.lowres && pv.lowres.has(t.i)) badge(ctx, bx + bw - 22, by + bh - 22, "warn");
+  }
+  const hov = L.tiles.find(t => t.i === pv.hover);
+  if (hov && pv.hover !== pv.sel) { ctx.strokeStyle = "rgba(51,102,204,0.55)"; ctx.lineWidth = 2; ctx.strokeRect(...box(hov, 1)); }
+  const dr = L.tiles.find(t => t.i === pv.drop);
+  if (dr) { ctx.setLineDash([6, 4]); ctx.strokeStyle = "#3366cc"; ctx.lineWidth = 3; ctx.strokeRect(...box(dr, 2)); ctx.setLineDash([]); }
+  const sel = L.tiles.find(t => t.i === pv.sel);
+  if (sel) { ctx.strokeStyle = "#3366cc"; ctx.lineWidth = 3; ctx.strokeRect(...box(sel, 2)); }
+}
+function badge(ctx, x, y, kind) {
+  ctx.save();
+  ctx.fillStyle = kind === "warn" ? "#ac6600" : "rgba(32,33,34,0.85)";
+  ctx.beginPath(); ctx.arc(x + 9, y + 9, 9, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6;
+  if (kind === "warn") { ctx.fillRect(x + 8, y + 4, 2, 7); ctx.fillRect(x + 8, y + 12.5, 2, 2); }
+  else { ctx.fillRect(x + 5, y + 8.5, 8, 6); ctx.beginPath(); ctx.arc(x + 9, y + 8.5, 2.6, Math.PI, 0); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ===================== App =====================
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => /^https:\/\//.test(u || "") ? u : "";
+const LANGS = [["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"], ["nl", "Nederlands"], ["pt", "Português"], ["sv", "Svenska"], ["pl", "Polski"], ["ru", "Русский"], ["uk", "Українська"], ["cs", "Čeština"], ["fi", "Suomi"], ["no", "Norsk (bokmål)"], ["da", "Dansk"], ["hu", "Magyar"], ["ca", "Català"], ["tr", "Türkçe"], ["id", "Bahasa Indonesia"], ["vi", "Tiếng Việt"], ["ja", "日本語"], ["zh", "中文"], ["ko", "한국어"]];
+const DEF = {
+  size: "24x36", orient: "portrait", customW: 24, customH: 36, dpi: 150, bleed: false,
+  layout: "rows", count: 30, gridCols: 5, gridRows: 6, gap: 0.15, margin: 0.5,
+  theme: "wiki", frames: true, capScale: 1, maxLines: 4, numbers: false, bg: "",
+  header: false, title: "", subtitle: "From Wikipedia, the free encyclopedia", footer: false, footerText: "",
+  lang: "en", source: "any", query: "", goodOnly: true, minPx: 800, maps: false, jpegQ: 92
+};
+const SAMPLE_CAPS = ["A lighthouse on a rocky headland at dusk", "Morning fog drifting over terraced hills", "Stacked teacups in a café window", "Sunlight through a canopy of beech leaves", "A tram crossing a stone bridge in winter", "Salt flats reflecting a cloudless sky", "Sand dunes rippled by the wind", "A market stall piled high with citrus fruit", "Rowing boats moored in a quiet harbor", "Snow on the roofs of a mountain village", "An old observatory dome at night", "Wild poppies along a railway embankment", "A spiral staircase seen from below", "Fishing nets drying in the sun on a stone quay", "A field of sunflowers turning toward the light", "Ice floes in a grey northern sea", "Paper lanterns strung across a narrow street", "A glass greenhouse full of ferns", "Hot-air balloons above a valley at sunrise", "Waves breaking over a harbor wall", "Blossom over a canal in early spring", "A brass telescope in a museum case", "Rain on a window with city lights behind", "A *sample* tile: real tiles show Wikipedia figures and their captions"];
+
+const S = { p: null, sel: -1, hover: -1, drag: -1, drop: -1, down: null, dragging: false, zoom: 1, layout: null, layoutKey: "", fontsReady: false, tab: "poster", k: 1, figCtx: null };
+const Env = { mode: "probing", desktop: null, downloads: null, install: null, perm: null, inClaude: false, err: "" };
+const online = () => Env.mode === "direct" || Env.mode === "desktop";
+
+// ---------- storage ----------
+const LS = {
+  ok: true,
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { this.ok = false; return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { this.ok = false; return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+};
+const IDX = "wcs:index", PK = (id) => "wcs:p:" + id;
+function loadIndex() { const x = LS.get(IDX); return x && Array.isArray(x.list) ? x : { current: null, list: [] }; }
+function newProject(name, settings) {
+  const s = Object.assign({}, DEF, settings || {});
+  return { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name || "Untitled poster", created: Date.now(), updated: Date.now(), settings: s, items: Array(targetCount(s)).fill(null) };
+}
+function normalize(p) {
+  p.settings = Object.assign({}, DEF, p.settings || {});
+  p.items = Array.isArray(p.items) ? p.items.map(x => x && typeof x === "object" ? x : null) : [];
+  return p;
+}
+let saveT = 0;
+function scheduleSave() { clearTimeout(saveT); $("saveState").textContent = "Saving…"; saveT = setTimeout(saveNow, 500); }
+function saveNow() {
+  const p = S.p; if (!p) return;
+  p.updated = Date.now();
+  const ok = LS.set(PK(p.id), p);
+  const idx = loadIndex();
+  const e = idx.list.find(x => x.id === p.id);
+  if (e) { e.name = p.name; e.updated = p.updated; } else idx.list.unshift({ id: p.id, name: p.name, updated: p.updated });
+  idx.current = p.id; LS.set(IDX, idx);
+  $("saveState").textContent = ok ? "Saved" : "Not saved: browser storage is off";
+}
+function targetCount(s) { return s.layout === "grid" ? Math.max(1, s.gridCols | 0) * Math.max(1, s.gridRows | 0) : Math.max(1, s.count | 0); }
+function syncCount() {
+  const n = targetCount(S.p.settings), it = S.p.items;
+  while (it.length < n) it.push(null);
+  if (it.length > n) {
+    // drop unlocked tiles from the end first
+    for (let i = it.length - 1; i >= 0 && it.length > n; i--) if (!(it[i] && it[i].locked)) it.splice(i, 1);
+    it.length = n;
+  }
+  if (S.sel >= n) S.sel = -1;
+}
+
+// ---------- history ----------
+const Hist = {
+  past: [], fut: [], lastKey: "", lastT: 0,
+  snap() { return JSON.stringify({ s: S.p.settings, it: S.p.items }); },
+  push(key) {
+    const now = Date.now();
+    if (key && key === this.lastKey && now - this.lastT < 1500) { this.lastT = now; return; }
+    this.lastKey = key || ""; this.lastT = now;
+    this.past.push(this.snap()); if (this.past.length > 80) this.past.shift(); this.fut = []; updUndo();
+  },
+  undo() { if (!this.past.length) return; this.fut.push(this.snap()); this.apply(this.past.pop()); },
+  redo() { if (!this.fut.length) return; this.past.push(this.snap()); this.apply(this.fut.pop()); },
+  apply(j) { const o = JSON.parse(j); S.p.settings = o.s; S.p.items = o.it; this.lastKey = ""; if (S.sel >= S.p.items.length) S.sel = -1; changed({ settings: true }); kickFill(); updUndo(); },
+  reset() { this.past = []; this.fut = []; this.lastKey = ""; updUndo(); }
+};
+function updUndo() { $("undoBtn").disabled = !Hist.past.length; $("redoBtn").disabled = !Hist.fut.length; }
+
+// ---------- toast ----------
+let toastT = 0;
+function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms || 3800); }
+
+// ---------- images ----------
+const Store = {
+  byUrl: new Map(), best: new Map(), loading: 0, failedAt: new Map(),
+  want(it, px) {
+    if (it.sample) return sampleImg(it);
+    const src = srcFor(it, Math.min(1920, Math.max(120, px * 1.1)));
+    const cur = this.best.get(it.id);
+    if (!cur || cur.bmp.width < src.w * 0.98 && cur.url !== src.url) this.load(it, src.url);
+    return cur ? { img: cur.bmp, w: cur.bmp.width, h: cur.bmp.height } : null;
+  },
+  bestOf(it) { if (!it) return null; if (it.sample) return sampleImg(it); const c = this.best.get(it.id); return c ? { img: c.bmp, w: c.bmp.width, h: c.bmp.height } : null; },
+  load(it, url) {
+    let e = this.byUrl.get(url);
+    if (e) { if (e.bmp) this.setBest(it.id, url, e.bmp); else if (e.p) e.p.then(() => e.bmp && this.setBest(it.id, url, e.bmp)); return; }
+    const f = this.failedAt.get(url);
+    if (f && (f.hard || Date.now() - f.t < 20000)) return;
+    e = {}; this.byUrl.set(url, e); this.loading++;
+    e.p = Net.blob(url).then(b => createImageBitmap(b)).then(bmp => { e.bmp = bmp; this.failedAt.delete(url); this.setBest(it.id, url, bmp); })
+      .catch((err) => { this.failedAt.set(url, { t: Date.now(), hard: !!(err && err.status && err.status !== 429 && err.status < 500) || (err && err.name === "InvalidStateError") }); this.byUrl.delete(url); if (!(err && err.status >= 400 && err.status !== 429)) setTimeout(req, 21000); })
+      .finally(() => { this.loading--; req(); status(); });
+  },
+  setBest(id, url, bmp) { const c = this.best.get(id); if (!c || bmp.width > c.bmp.width) { this.best.set(id, { url, bmp }); req(); if (S.sel >= 0 && S.p.items[S.sel] && S.p.items[S.sel].id === id) drawCrop(); } },
+  gc() {
+    const live = new Set(); S.p.items.forEach(it => it && live.add(it.id));
+    const keepUrls = new Set();
+    for (const [id, c] of this.best) { if (!live.has(id)) this.best.delete(id); else keepUrls.add(c.url); }
+    for (const [url, e] of this.byUrl) if (e.bmp && !keepUrls.has(url)) { try { e.bmp.close(); } catch (x) { } this.byUrl.delete(url); }
+  }
+};
+const sampleCache = new Map();
+function rnd(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function sampleImg(it) {
+  let c = sampleCache.get(it.id);
+  if (!c) {
+    const r = rnd(it.seed * 7919 + 13), w = 600, h = Math.round(600 * it.h / it.w);
+    c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"), hue = Math.floor(r() * 360);
+    const sky = g.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, `hsl(${hue},55%,${68 + r() * 18}%)`); sky.addColorStop(1, `hsl(${(hue + 40) % 360},60%,${82 + r() * 10}%)`);
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = `hsla(${(hue + 180) % 360},80%,92%,0.9)`; g.beginPath(); g.arc(w * (0.2 + r() * 0.6), h * (0.2 + r() * 0.25), Math.min(w, h) * (0.06 + r() * 0.08), 0, 7); g.fill();
+    for (let layer = 0; layer < 3; layer++) {
+      g.fillStyle = `hsl(${(hue + 120 + layer * 25) % 360},${30 + layer * 12}%,${55 - layer * 15}%)`;
+      g.beginPath(); g.moveTo(0, h);
+      const base = h * (0.5 + layer * 0.15);
+      for (let x = 0; x <= w; x += w / 8) g.lineTo(x, base - r() * h * 0.18);
+      g.lineTo(w, h); g.closePath(); g.fill();
+    }
+    sampleCache.set(it.id, c);
+  }
+  return { img: c, w: c.width, h: c.height };
+}
+function makeSample(i) {
+  const r = rnd(i * 31 + 7), asp = [1.5, 1.33, 0.75, 1, 1.78, 0.8, 1.25, 0.67][Math.floor(r() * 8)];
+  return { id: "s" + i + "-" + Math.random().toString(36).slice(2, 6), sample: true, seed: i + 1, w: Math.round(1000 * asp), h: 1000, caption: SAMPLE_CAPS[i % SAMPLE_CAPS.length], orig: "", article: "Sample", lang: "en", fx: 0.5, fy: 0.5, zoom: 1 };
+}
+
+// ---------- filling tiles ----------
+function randCfg() { const s = S.p.settings; return { lang: s.lang, source: s.source, query: s.source === "any" ? "" : s.query, quality: !!s.goodOnly && s.lang === "en", minPx: +s.minPx || 0, maps: !!s.maps }; }
+function exclude() {
+  const files = new Set(), articles = new Set();
+  S.p.items.forEach(it => { if (it && !it.sample) { files.add(it.file); articles.add(it.lang + "|" + it.article); } });
+  return { files, articles };
+}
+const pending = () => S.p.items.map((it, i) => (!it || it.sample) ? i : -1).filter(i => i >= 0);
+const Filler = {
+  running: false, again: false, gen: 0, blocked: "",
+  async run() {
+    this.running = true; this.again = false;
+    FactSource.configure(randCfg());
+    const gen = this.gen, pid = S.p.id, claimed = new Set();
+    let errors = 0;
+    const next = () => { const list = pending().filter(i => !claimed.has(i)); if (!list.length) return -1; const i = list.includes(S.sel) ? S.sel : list[0]; claimed.add(i); return i; };
+    const worker = async () => {
+      for (; ;) {
+        if (gen !== this.gen || pid !== S.p.id || this.blocked) return;
+        const i = next(); if (i < 0) return;
+        try {
+          const f = await FactSource.take(exclude());
+          if (gen !== this.gen || pid !== S.p.id) return;
+          const cur = S.p.items[i];
+          claimed.delete(i);
+          if (i >= S.p.items.length || (cur && !cur.sample)) { FactSource.pool.unshift(f); continue; }
+          S.p.items[i] = f; changed({ quiet: true });
+        } catch (e) {
+          claimed.delete(i);
+          if (e.message === "stale") return;
+          errors++;
+          if (e.status === 429) { await sleep(Math.max(3000, Net.cooldown - Date.now())); errors = Math.max(0, errors - 1); continue; }
+          if (errors >= 5 || /No articles match|Loosen/.test(e.message)) { this.blocked = e.message || "Couldn't reach Wikipedia."; toast(this.blocked, 6000); return; }
+          await sleep(900);
+        }
+      }
+    };
+    status();
+    await Promise.all([worker(), worker(), worker()]);
+    this.running = false;
+    if (!this.blocked && pending().length) setTimeout(() => kickFill(), 60);
+    else if (!this.blocked) { FactSource.prefetch(exclude()); loadCredits(); }
+    Store.gc(); status();
+  }
+};
+function kickFill(user) {
+  if (user) Filler.blocked = "";
+  if (!online()) { fillSamples(); return; }
+  if (Filler.running) { Filler.again = true; return; }
+  if (pending().length) Filler.run(); else { FactSource.configure(randCfg()); FactSource.prefetch(exclude()); }
+}
+function fillSamples() {
+  let any = false;
+  S.p.items.forEach((it, i) => { if (!it) { S.p.items[i] = makeSample(i); any = true; } });
+  if (any) changed({ quiet: true });
+}
+function resetRandom() { Filler.gen++; Filler.blocked = ""; FactSource.configure(randCfg()); }
+
+// ---------- change propagation ----------
+function changed(f) {
+  f = f || {};
+  S.layoutKey = "";
+  if (f.settings) syncControls();
+  scheduleSave(); req();
+  updateTilePane(f.quiet);
+  if (S.tab === "credits") updateCredits();
+  status();
+}
+let raf = 0;
+function req() { if (!raf) raf = requestAnimationFrame(render); }
+
+// ---------- layout + preview ----------
+function ensureLayout() {
+  const p = S.p;
+  const key = (S.fontsReady ? "F" : "f") + JSON.stringify(p.settings) + p.items.map(it => it ? it.id + ":" + it.w + "x" + it.h + ":" + it.caption : "-").join("|");
+  if (key !== S.layoutKey) { S.layout = computeLayout(p); S.layoutKey = key; }
+  return S.layout;
+}
+function maxSrcW(it) {
+  if (!it || it.sample) return 99999;
+  if (it.mime === "image/svg+xml") return 99999;
+  const raster = /^image\/(jpeg|png|gif|webp)$/.test(it.mime || "");
+  if (raster && it.w <= 4200) return it.w;
+  return Math.min(it.w, 3840);
+}
+function effDpi(it, t) {
+  const mw = maxSrcW(it); if (mw >= 99999) return 9999;
+  const mh = mw * it.h / it.w;
+  const c = coverRect(mw, mh, t.img.w, t.img.h, it.fx, it.fy, it.zoom);
+  return c.sw / t.img.w;
+}
+function render() {
+  raf = 0;
+  if (!S.p) return;
+  const L = ensureLayout();
+  const cv = $("poster"), sc = $("scroller");
+  const pad = window.innerWidth < 980 ? 28 : 48;
+  const aw = Math.max(120, sc.clientWidth - pad), ah = Math.max(120, sc.clientHeight - pad);
+  const fit = Math.min(aw / L.PW, ah / L.PH);
+  const k = Math.max(1, fit * S.zoom);
+  S.k = k;
+  $("zoomVal").textContent = (k / 96 * 100 < 10 ? (k / 96 * 100).toFixed(1) : Math.round(k / 96 * 100)) + "%";
+  const cssW = Math.round(L.PW * k), cssH = Math.round(L.PH * k);
+  let dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if (cssW * dpr > 8192 || cssH * dpr > 8192) dpr = Math.max(0.5, Math.min(8192 / cssW, 8192 / cssH));
+  const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  cv.style.width = cssW + "px"; cv.style.height = cssH + "px";
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(pw / cssW, 0, 0, ph / cssH, 0, 0);
+  const items = S.p.items, low = new Set(), locked = new Set();
+  const thr = Math.min(+S.p.settings.dpi || 150, 150) * 0.66;
+  for (const t of L.tiles) { const it = items[t.i]; if (!it) continue; if (it.locked) locked.add(t.i); if (!it.sample && effDpi(it, t) < thr) low.add(t.i); }
+  S.lowres = low;
+  const dprEff = pw / cssW;
+  drawPoster(ctx, L, {
+    k, ox: 0, oy: 0, fill: [0, 0, cssW, cssH],
+    src: (i) => {
+      const it = items[i]; if (!it) return null;
+      const t = L.tiles[i]; if (!t) return null;
+      const bw = t.img.w * k * dprEff, bh = t.img.h * k * dprEff;
+      return Store.want(it, Math.max(bw, bh * (it.w / it.h)) * (it.zoom || 1));
+    },
+    preview: { sel: S.sel, hover: S.dragging ? -1 : S.hover, drag: S.dragging ? S.drag : -1, drop: S.drop, lowres: low, locked }
+  });
+  // warnings
+  const wb = $("warnBar"); const w = L.warn;
+  wb.textContent = w || ""; wb.classList.toggle("on", !!w);
+  placeTileBar();
+}
+function placeTileBar() {
+  const bar = $("tileBar"), L = S.layout;
+  const t = L && S.sel >= 0 ? L.tiles[S.sel] : null;
+  if (!t || S.dragging) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const it = S.p.items[S.sel];
+  bar.querySelector('[data-act="lock"]').classList.toggle("on", !!(it && it.locked));
+  bar.querySelector('[data-act="more"]').disabled = !it || it.sample;
+  const k = S.k, bw = bar.offsetWidth || 190, bh = bar.offsetHeight || 42;
+  let x = (t.x + t.w) * k - bw, y = t.y * k - bh - 6;
+  if (y < 2) y = t.y * k + 6;
+  x = Math.max(2, Math.min(x, L.PW * k - bw - 2));
+  bar.style.left = x + "px"; bar.style.top = y + "px";
+}
+function hit(e) {
+  const L = S.layout; if (!L) return -1;
+  const r = $("poster").getBoundingClientRect();
+  const x = (e.clientX - r.left) / S.k, y = (e.clientY - r.top) / S.k;
+  for (const t of L.tiles) if (x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) return t.i;
+  return -1;
+}
+function select(i, noTab) {
+  S.sel = i;
+  if (i >= 0 && !noTab && (S.tab === "poster" || S.tab === "credits")) showTab("tile");
+  updateTilePane(); updatePlaceHint(); req();
+}
+function swap(a, b) {
+  if (a === b || a < 0 || b < 0) return;
+  Hist.push();
+  const it = S.p.items;[it[a], it[b]] = [it[b], it[a]];
+  S.sel = b; changed();
+}
+
+// ---------- tile actions ----------
+function reroll(i) {
+  if (i < 0) return;
+  Hist.push(); const it = S.p.items[i];
+  S.p.items[i] = null;
+  if (it && !it.sample) FactSource.recent.add(it.lang + "|" + it.article);
+  changed(); kickFill(true);
+}
+function toggleLock(i) { const it = S.p.items[i]; if (!it) return; Hist.push(); it.locked = !it.locked; changed(); }
+function removeTile(i) {
+  if (i < 0) return;
+  const s = S.p.settings;
+  Hist.push();
+  if (s.layout === "grid") { S.p.items[i] = null; changed(); kickFill(true); return; }
+  if (S.p.items.length <= 1) return;
+  S.p.items.splice(i, 1); s.count = S.p.items.length;
+  S.sel = Math.min(i, S.p.items.length - 1);
+  changed({ settings: true });
+}
+function moveTile(i, d) { const j = i + d; if (j < 0 || j >= S.p.items.length) return; swap(i, j); }
+function shuffleAll() {
+  if (!S.p.items.some(it => !(it && it.locked))) { toast("Every tile is locked."); return; }
+  Hist.push();
+  S.p.items = S.p.items.map(it => it && it.locked ? it : null);
+  changed(); kickFill(true);
+}
+function autoArrange() {
+  const items = S.p.items, free = items.map((it, i) => it && !it.locked ? i : -1).filter(i => i >= 0);
+  if (free.length < 3) return;
+  Hist.push();
+  const cost = () => { const L = computeLayout(S.p); return L.crop + (L.warn ? 0.5 : 0); };
+  let best = cost(); const t0 = performance.now(), start = best;
+  // try a few full orderings first
+  const tryOrder = (order) => { const saved = free.map(i => items[i]); order.forEach((src, j) => items[free[j]] = saved[src]); const c = cost(); if (c < best - 1e-6) { best = c; return true; } free.forEach((i, j) => items[i] = saved[j]); return false; };
+  const byAsp = free.map((_, j) => j).sort((a, b) => aspectOf(items[free[b]]) - aspectOf(items[free[a]]));
+  tryOrder(byAsp);
+  const inter = []; for (let a = 0, b = byAsp.length - 1; a <= b; a++, b--) { inter.push(byAsp[a]); if (a !== b) inter.push(byAsp[b]); }
+  tryOrder(inter);
+  while (performance.now() - t0 < 1400) {
+    const a = free[Math.floor(Math.random() * free.length)], b = free[Math.floor(Math.random() * free.length)];
+    if (a === b) continue;
+    [items[a], items[b]] = [items[b], items[a]];
+    const c = cost();
+    if (c < best - 1e-6) best = c; else[items[a], items[b]] = [items[b], items[a]];
+  }
+  S.sel = -1; changed();
+  toast(best < start - 0.005 ? "Rearranged to reduce cropping." : "This order was already about as good as it gets.");
+}
+
+// ---------- status ----------
+let coolT = 0;
+function onNetCooldown() { if (coolT) return; coolT = setInterval(() => { status(); if (Net.cooldown <= Date.now()) { clearInterval(coolT); coolT = 0; status(); } }, 1000); }
+function status() {
+  const el = $("status"), tx = $("statusText");
+  let cls = "", msg = "";
+  const n = S.p ? S.p.items.length : 0;
+  if (Env.mode === "probing") { cls = "busy"; msg = "Connecting to Wikipedia…"; }
+  else if (!online()) { cls = "bad"; msg = "Not connected to Wikipedia: these are sample tiles. "; }
+  else {
+    const pend = pending().length;
+    const cool = Math.ceil((Net.cooldown - Date.now()) / 1000);
+    if (Filler.blocked) { cls = "bad"; msg = Filler.blocked; }
+    else if (cool > 0) { cls = "busy"; msg = "Wikipedia asked us to slow down. Resuming in " + cool + " s… (" + (n - pend) + " of " + n + " ready)"; }
+    else if (pend) { cls = "busy"; msg = "Finding facts… " + (n - pend) + " of " + n; }
+    else if (Store.loading) { cls = "busy"; msg = "Loading images…"; }
+    else { cls = "ok"; const L = S.layout; msg = n + " tiles · " + (L ? fmtIn(L.PW) + " × " + fmtIn(L.PH) + " in" : "") + " · " + (Env.mode === "desktop" ? "desktop app" : "online"); }
+  }
+  el.className = cls; tx.textContent = msg;
+  if (!online() && Env.mode !== "probing") { const a = document.createElement("a"); a.href = "#"; a.textContent = "How to connect"; a.onclick = (e) => { e.preventDefault(); showGate(); }; tx.appendChild(a); }
+}
+const fmtIn = (v) => (Math.round(v * 100) / 100).toString();
+
+// ---------- controls ----------
+function fillSelect(id, opts) { $(id).innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); }
+function buildControls() {
+  const lab = (id, name, w, h) => !w ? name : /^[AB]\d/.test(name) ? `${name} · ${fmtIn(Math.round(w * 10) / 10)} × ${fmtIn(Math.round(h * 10) / 10)} in` : id === "8.5x11" ? "Letter · 8.5 × 11 in" : name + " in";
+  $("size").innerHTML = SIZES.map(g => `<optgroup label="${esc(g.g)}">` + g.items.map(([id, name, w, h]) => `<option value="${id}">${esc(lab(id, name, w, h))}</option>`).join("") + "</optgroup>").join("");
+  fillSelect("theme", Object.entries(THEMES).map(([k, t]) => [k, t.name]));
+  fillSelect("lang", LANGS.map(([c, n]) => [c, n + " (" + c + ")"]));
+  const set = (key, v, coalesce) => { Hist.push(coalesce ? "set:" + key : ""); S.p.settings[key] = v; onSetting(key); };
+  const num = (id, key, out, fmt) => {
+    $(id).addEventListener("input", () => { set(key, +$(id).value, true); if (out) $(out).textContent = fmt($(id).value); });
+  };
+  $("size").addEventListener("change", () => set("size", $("size").value));
+  ["customW", "customH"].forEach(k => $(k).addEventListener("change", () => set(k, Math.min(120, Math.max(2, +$(k).value || 2)))));
+  $("dpi").addEventListener("change", () => set("dpi", +$("dpi").value));
+  ["bleed", "frames", "numbers", "header", "footer", "goodOnly", "maps"].forEach(k => $(k).addEventListener("change", () => set(k, $(k).checked)));
+  num("count", "count", "countOut", v => v);
+  num("gap", "gap", "gapOut", v => (+v).toFixed(2) + "″");
+  num("margin", "margin", "marginOut", v => (+v).toFixed(2) + "″");
+  num("capScale", "capScale", "capOut", v => Math.round(v * 100) + "%");
+  ["gridCols", "gridRows"].forEach(k => $(k).addEventListener("change", () => set(k, Math.max(1, Math.min(k === "gridCols" ? 20 : 30, +$(k).value | 0 || 1)))));
+  $("theme").addEventListener("change", () => set("theme", $("theme").value));
+  $("maxLines").addEventListener("change", () => set("maxLines", +$("maxLines").value));
+  $("bg").addEventListener("input", () => set("bg", $("bg").value, true));
+  $("bgReset").addEventListener("click", () => set("bg", ""));
+  ["title", "subtitle"].forEach(k => $(k).addEventListener("input", () => set(k, $(k).value, true)));
+  $("source").addEventListener("change", () => set("source", $("source").value));
+  $("query").addEventListener("change", () => set("query", $("query").value.trim()));
+  $("minPx").addEventListener("change", () => set("minPx", +$("minPx").value));
+  $("lang").addEventListener("change", () => set("lang", $("lang").value));
+  segBind("orient", v => set("orient", v));
+  segBind("layout", v => {
+    const s = S.p.settings, n = S.p.items.length;
+    Hist.push();
+    if (v === "grid" && s.layout !== "grid") { const g = chooseGrid(n, s); s.gridCols = g.c; s.gridRows = g.r; } else if (v !== "grid" && s.layout === "grid") s.count = n;
+    s.layout = v; onSetting("layout");
+  });
+  $("refillBtn").addEventListener("click", () => { resetRandom(); shuffleAll(); });
+  $("arrangeBtn").addEventListener("click", autoArrange);
+}
+// pick columns x rows near n tiles whose cells come out roughly square (caption included)
+function chooseGrid(n, s) {
+  const { PW, PH } = posterDims(s); let best = null;
+  for (let c = 1; c <= Math.min(20, n); c++) {
+    for (const r of [Math.floor(n / c), Math.ceil(n / c)]) {
+      if (r < 1 || r > 30) continue;
+      const ratio = (PW / c) / (PH / r), score = Math.abs(Math.log(ratio / 0.95)) + Math.abs(c * r - n) / n * 1.5;
+      if (!best || score < best.score) best = { c, r, score };
+    }
+  }
+  return best || { c: 5, r: 6 };
+}
+function segBind(id, fn) { $(id).querySelectorAll("button").forEach(b => b.addEventListener("click", () => fn(b.dataset.v))); }
+function onSetting(key) {
+  const s = S.p.settings;
+  if (["layout", "count", "gridCols", "gridRows"].includes(key)) { syncCount(); kickFill(); }
+  if (["lang", "source", "query", "goodOnly", "minPx", "maps"].includes(key)) resetRandom();
+  if (["size", "customW", "customH", "orient"].includes(key) && s.layout === "grid") { /* keep grid as is */ }
+  changed({ settings: true });
+  if (["lang", "source", "query", "goodOnly", "minPx", "maps"].includes(key) && online()) {
+    const hint = $("refillBtn"); hint.classList.add("primary"); setTimeout(() => hint.classList.remove("primary"), 2400);
+  }
+}
+function syncControls() {
+  const s = S.p.settings;
+  const v = (id, val) => { const el = $(id); if (document.activeElement !== el) el.value = val; };
+  v("size", s.size); v("customW", s.customW); v("customH", s.customH); v("dpi", String(s.dpi));
+  $("customRow").hidden = s.size !== "custom";
+  ["bleed", "frames", "numbers", "header", "footer", "goodOnly", "maps"].forEach(k => $(k).checked = !!s[k]);
+  v("count", s.count); $("countOut").textContent = s.count;
+  v("gap", s.gap); $("gapOut").textContent = (+s.gap).toFixed(2) + "″";
+  v("margin", s.margin); $("marginOut").textContent = (+s.margin).toFixed(2) + "″";
+  v("capScale", s.capScale); $("capOut").textContent = Math.round(s.capScale * 100) + "%";
+  v("gridCols", s.gridCols); v("gridRows", s.gridRows);
+  v("theme", s.theme); v("maxLines", String(s.maxLines));
+  v("bg", s.bg || themeOf(s).bg);
+  v("title", s.title); v("subtitle", s.subtitle);
+  v("source", s.source); v("query", s.query); v("minPx", String(s.minPx)); v("lang", s.lang);
+  $("queryRow").hidden = s.source === "any";
+  $("queryLab").textContent = s.source === "category" ? "Category" : "Words";
+  $("query").placeholder = s.source === "category" ? "e.g. Birds of prey" : "e.g. volcano";
+  $("goodOnly").disabled = s.lang !== "en"; $("goodOnly").parentElement.title = s.lang !== "en" ? "Only available for English Wikipedia" : "";
+  $("frames").disabled = !themeOf(s).framed;
+  $("countRow").hidden = s.layout === "grid"; $("gridRow").hidden = s.layout !== "grid";
+  $("headerFields").hidden = !s.header;
+  setSeg("orient", s.orient); setSeg("layout", s.layout);
+  const { PW, PH } = posterDims(s), b = s.bleed ? 0.25 : 0, d = +s.dpi;
+  const wpx = Math.round((PW + b) * d), hpx = Math.round((PH + b) * d), mp = wpx * hpx / 1e6;
+  $("sizeInfo").innerHTML = `<b>${fmtIn(PW)} × ${fmtIn(PH)} in</b> (${fmtIn(PW * 2.54)} × ${fmtIn(PH * 2.54)} cm) · <b>${wpx.toLocaleString()} × ${hpx.toLocaleString()} px</b> · ${mp.toFixed(1)} MP` + (s.bleed ? " · includes bleed" : "");
+  $("projBtn").textContent = S.p.name;
+}
+function setSeg(id, val) { $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+
+// ---------- tabs ----------
+function showTab(name) {
+  S.tab = name;
+  ["poster", "tile", "search", "credits"].forEach(n => { $("tab-" + n).setAttribute("aria-selected", String(n === name)); $("pane-" + n).hidden = n !== name; });
+  if (name === "credits") updateCredits();
+  if (name === "tile") updateTilePane();
+  if (name === "search") updatePlaceHint();
+}
+
+// ---------- tile pane ----------
+function updateTilePane(quiet) {
+  if (S.tab !== "tile" && quiet) return;
+  const i = S.sel, it = i >= 0 ? S.p.items[i] : null;
+  $("tileEmpty").hidden = !!it; $("tileEdit").hidden = !it;
+  if (!it) return;
+  $("tileTitle").textContent = "Tile " + (i + 1);
+  $("lockChk").checked = !!it.locked;
+  if (document.activeElement !== $("capEdit")) $("capEdit").value = it.caption || "";
+  $("capReset").disabled = it.sample || !it.orig || it.orig === it.caption;
+  $("zoom").value = it.zoom || 1; $("zoomOutTile").textContent = Math.round((it.zoom || 1) * 100) + "%";
+  const L = S.layout, t = L && L.tiles[i];
+  let meta = "";
+  if (it.sample) meta = "This is a sample tile. Real tiles come from Wikipedia once the app is connected.";
+  else {
+    const art = safeUrl(articleUrl(it.lang, it.article)), fp = safeUrl(it.descUrl);
+    const dpi = t ? effDpi(it, t) : 0, need = Math.min(+S.p.settings.dpi || 150, 150) * 0.66;
+    const q = dpi >= 9999 ? `<span class="q-ok">Vector image: sharp at any size</span>` : dpi < need ? `<span class="q-bad">Low resolution: about ${Math.round(dpi)} dpi at this size</span>` : `<span class="q-ok">Prints at about ${Math.round(Math.min(dpi, 999))} dpi</span>`;
+    meta = `From <a href="${esc(art)}" target="_blank" rel="noopener">${esc(it.article)}</a><br>` +
+      `Image: <a href="${esc(fp)}" target="_blank" rel="noopener">${esc(it.file.replace(/^File:/, ""))}</a>` + (it.artist ? ` by ${esc(it.artist)}` : "") + (it.license ? ` · ${esc(it.license)}` : "") +
+      `<br>${it.w.toLocaleString()} × ${it.h.toLocaleString()} px · ${q}`;
+  }
+  $("tileMeta").innerHTML = meta;
+  ["tMore", "tReroll", "tSearch"].forEach(id => $(id).disabled = false);
+  $("tMore").disabled = !!it.sample || !online();
+  $("tReroll").disabled = !online(); $("tSearch").disabled = !online();
+  $("tLeft").disabled = i <= 0; $("tRight").disabled = i >= S.p.items.length - 1;
+  drawCrop();
+}
+function cropGeom() {
+  const i = S.sel, it = S.p.items[i], L = S.layout, t = L && L.tiles[i];
+  const b = Store.bestOf(it); if (!it || !t || !b) return null;
+  const cv = $("crop"), cw = cv.parentElement.clientWidth || 320;
+  const ar = b.w / b.h, ch = Math.round(Math.min(280, Math.max(120, cw / ar)));
+  const sc = Math.min(cw / b.w, ch / b.h), dw = b.w * sc, dh = b.h * sc;
+  return { it, t, b, cw, ch, sc, ox: (cw - dw) / 2, oy: (ch - dh) / 2, dw, dh };
+}
+function drawCrop() {
+  if (S.tab !== "tile") return;
+  const g = cropGeom(), cv = $("crop");
+  const dpr = window.devicePixelRatio || 1;
+  if (!g) { cv.width = 10; cv.height = 10; cv.style.height = "0px"; return; }
+  cv.width = Math.round(g.cw * dpr); cv.height = Math.round(g.ch * dpr); cv.style.height = g.ch + "px";
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, g.cw, g.ch);
+  x.drawImage(g.b.img, g.ox, g.oy, g.dw, g.dh);
+  const c = coverRect(g.b.w, g.b.h, g.t.img.w, g.t.img.h, g.it.fx, g.it.fy, g.it.zoom);
+  const rx = g.ox + c.sx * g.sc, ry = g.oy + c.sy * g.sc, rw = c.sw * g.sc, rh = c.sh * g.sc;
+  x.fillStyle = "rgba(16,20,24,0.55)";
+  x.fillRect(g.ox, g.oy, g.dw, ry - g.oy); x.fillRect(g.ox, ry + rh, g.dw, g.oy + g.dh - ry - rh);
+  x.fillRect(g.ox, ry, rx - g.ox, rh); x.fillRect(rx + rw, ry, g.ox + g.dw - rx - rw, rh);
+  x.strokeStyle = "#fff"; x.lineWidth = 2; x.strokeRect(rx + 1, ry + 1, rw - 2, rh - 2);
+}
+function bindTilePane() {
+  $("capEdit").addEventListener("input", () => { const it = S.p.items[S.sel]; if (!it) return; Hist.push("cap:" + it.id); it.caption = $("capEdit").value; changed({ quiet: true }); $("capReset").disabled = !it.orig || it.orig === it.caption; });
+  $("capReset").addEventListener("click", () => { const it = S.p.items[S.sel]; if (!it || !it.orig) return; Hist.push(); it.caption = it.orig; $("capEdit").value = it.caption; changed(); });
+  $("lockChk").addEventListener("change", () => toggleLock(S.sel));
+  $("zoom").addEventListener("input", () => { const it = S.p.items[S.sel]; if (!it) return; Hist.push("zoom:" + it.id); it.zoom = +$("zoom").value; $("zoomOutTile").textContent = Math.round(it.zoom * 100) + "%"; changed({ quiet: true }); drawCrop(); });
+  $("tReroll").addEventListener("click", () => reroll(S.sel));
+  $("tMore").addEventListener("click", () => openMore(S.sel));
+  $("tSearch").addEventListener("click", () => openSearchFor(S.sel));
+  $("tRemove").addEventListener("click", () => removeTile(S.sel));
+  $("tLeft").addEventListener("click", () => moveTile(S.sel, -1));
+  $("tRight").addEventListener("click", () => moveTile(S.sel, 1));
+  const cv = $("crop"); let drag = null;
+  cv.addEventListener("pointerdown", e => { const g = cropGeom(); if (!g) return; drag = { x: e.clientX, y: e.clientY, fx: g.it.fx, fy: g.it.fy, g }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return; const g = drag.g, it = g.it;
+    Hist.push("crop:" + it.id);
+    it.fx = Math.min(1, Math.max(0, drag.fx + (e.clientX - drag.x) / g.dw));
+    it.fy = Math.min(1, Math.max(0, drag.fy + (e.clientY - drag.y) / g.dh));
+    // clamp to reachable centers so the next drag starts from where the box is
+    const c = coverRect(g.b.w, g.b.h, g.t.img.w, g.t.img.h, it.fx, it.fy, it.zoom);
+    it.fx = (c.sx + c.sw / 2) / g.b.w; it.fy = (c.sy + c.sh / 2) / g.b.h;
+    drawCrop(); changed({ quiet: true });
+  });
+  const end = () => { drag = null; cv.style.cursor = ""; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  cv.addEventListener("dblclick", () => { const it = S.p.items[S.sel]; if (!it) return; Hist.push(); it.fx = 0.5; it.fy = 0.5; it.zoom = 1; changed(); });
+}
+
+// ---------- search pane ----------
+const thumbUrls = [];
+function loadThumb(img, url) {
+  if (!url) return;
+  if (url.startsWith("//")) url = "https:" + url;
+  Net.blob(url, true).then(b => { const u = URL.createObjectURL(b); thumbUrls.push(u); img.src = u; }).catch(() => { img.style.visibility = "hidden"; });
+}
+function clearThumbs() { while (thumbUrls.length) URL.revokeObjectURL(thumbUrls.pop()); }
+function updatePlaceHint() {
+  const el = $("placeHint"); if (!el) return;
+  const s = S.p.settings;
+  if (S.sel >= 0) el.textContent = "Picking an image for tile " + (S.sel + 1) + ".";
+  else el.textContent = s.layout === "grid" ? "Select a tile on the poster, then pick an image to put in it." : "No tile selected: your pick is added as a new tile.";
+}
+async function doSearch(q) {
+  q = q.trim(); if (!q) return;
+  if (!online()) { showGate(); return; }
+  const link = parseWikiLink(q);
+  if (link) { openArticle(link.lang, link.title); return; }
+  $("figView").hidden = true; $("resView").hidden = false;
+  const ul = $("results"); ul.innerHTML = ""; $("resNote").textContent = "Searching…";
+  try {
+    const res = await searchArticles(S.p.settings.lang, q);
+    clearThumbs();
+    $("resNote").textContent = res.length ? "" : "No articles found.";
+    ul.innerHTML = res.map((r, j) => `<li><button data-j="${j}"><img class="th" alt=""><span><span class="t">${esc(r.title)}</span><span class="d">${esc(r.desc)}</span></span></button></li>`).join("");
+    ul.querySelectorAll("button").forEach(b => { const r = res[+b.dataset.j]; const img = b.querySelector("img"); if (r.thumb) loadThumb(img, r.thumb); else img.style.visibility = "hidden"; b.addEventListener("click", () => openArticle(S.p.settings.lang, r.title)); });
+  } catch (e) { $("resNote").textContent = "Search failed: " + e.message; }
+}
+async function openArticle(lang, title) {
+  if (!online()) { showGate(); return; }
+  showTab("search");
+  $("resView").hidden = true; $("figView").hidden = false;
+  $("figTitle").textContent = title; $("figLink").href = safeUrl(articleUrl(lang, title)) || "#";
+  const grid = $("figGrid"); grid.innerHTML = ""; $("figNote").textContent = "Loading images…";
+  try {
+    const art = await articleFigures(lang, title, true);
+    $("figTitle").textContent = art.title; $("figLink").href = safeUrl(articleUrl(lang, art.title)) || "#";
+    const used = exclude().files;
+    const figs = art.figs.filter(f => !BAD_FILE.test(f.file) && !/\.(webm|ogv|ogg|mp3|wav|flac|mid|opus)$/i.test(f.file) && (!f.dw || f.dw >= 40));
+    figs.sort((a, b) => (b.caption ? 1 : 0) - (a.caption ? 1 : 0));
+    $("figNote").textContent = figs.length ? figs.length + " images. Click one to use it." : "This article has no usable images.";
+    grid.innerHTML = figs.map((f, j) => `<button class="fig${f.caption ? "" : " dim"}${used.has(f.file) ? " used" : ""}" data-j="${j}"><img class="im" alt=""><span class="c"></span><span class="px">${f.w ? f.w.toLocaleString() + " × " + f.h.toLocaleString() + " px" : ""}${used.has(f.file) ? " · on poster" : ""}</span></button>`).join("");
+    grid.querySelectorAll(".fig").forEach(b => {
+      const f = figs[+b.dataset.j];
+      capRuns(f.caption || "No caption").forEach(r => { const n = r.it ? document.createElement("i") : document.createTextNode(""); n.textContent = r.t; b.querySelector(".c").appendChild(n); });
+      loadThumb(b.querySelector("img"), stdThumb(f.thumb, 250, f.w));
+      b.addEventListener("click", () => useFigure(lang, art.title, f, b));
+    });
+  } catch (e) { $("figNote").textContent = "Couldn't load that article: " + e.message; }
+}
+async function useFigure(lang, article, fig, btn) {
+  const s = S.p.settings;
+  let i = S.sel;
+  if (i < 0 && s.layout === "grid") { const p = pending(); if (p.length) i = p[0]; else { toast("Select a tile on the poster first."); return; } }
+  btn && (btn.style.opacity = 0.6);
+  try {
+    if (!fig.url) throw new Error("no image file");
+    const f = makeFact(lang, article, fig, null);
+    if (!f.caption) f.caption = "";
+    Hist.push();
+    if (i < 0) { S.p.items.push(f); s.count = S.p.items.length; i = S.p.items.length - 1; changed({ settings: true }); }
+    else { S.p.items[i] = f; changed(); }
+    S.sel = i; req(); updatePlaceHint();
+    toast("Placed in tile " + (i + 1) + (f.caption ? "." : ". It has no caption: add one in the Tile tab."));
+    if (btn) { btn.classList.add("used"); }
+  } catch (e) { toast("Couldn't use that image: " + e.message); }
+  finally { btn && (btn.style.opacity = ""); }
+}
+function openSearchFor(i) { if (i >= 0) S.sel = i; showTab("search"); req(); setTimeout(() => $("q").focus(), 30); }
+function openMore(i) { const it = S.p.items[i]; if (!it || it.sample) return; S.sel = i; openArticle(it.lang, it.article); req(); }
+
+// ---------- credits ----------
+function creditsText() {
+  const s = S.p.settings, lines = [];
+  lines.push(S.p.name, "Made with Wiki collage poster maker. Captions: Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).", "");
+  S.p.items.forEach((it, i) => {
+    if (!it || it.sample) return;
+    lines.push((i + 1) + ". " + plainCaption(it.caption));
+    lines.push("   Article: " + it.article + " (" + articleUrl(it.lang, it.article) + ")");
+    lines.push("   Image: " + it.file.replace(/^File:/, "") + (it.artist ? " by " + it.artist : "") + ", " + (it.license || "author and licence on the file page") + " (" + (it.descUrl || "") + ")");
+  });
+  return lines.join("\n");
+}
+let creditsBusy = null;
+function loadCredits() {
+  if (!online() || creditsBusy) return creditsBusy;
+  creditsBusy = fetchCredits(S.p.items).then(ch => { if (ch) { scheduleSave(); if (S.tab === "credits") updateCredits(); if (S.tab === "tile") updateTilePane(); } }).finally(() => { creditsBusy = null; });
+  return creditsBusy;
+}
+function updateCredits() {
+  if (S.p.items.some(it => it && !it.sample && !it.license && !it.creditTried)) loadCredits();
+  const ol = $("creditList");
+  ol.innerHTML = S.p.items.map((it, i) => {
+    if (!it) return `<li class="s">Loading…</li>`;
+    if (it.sample) return `<li class="s">Sample tile</li>`;
+    return `<li><span class="c">${esc(plainCaption(it.caption).slice(0, 160))}</span><br><span class="s"><a href="${esc(safeUrl(articleUrl(it.lang, it.article)))}" target="_blank" rel="noopener">${esc(it.article)}</a> · <a href="${esc(safeUrl(it.descUrl))}" target="_blank" rel="noopener">image</a>${it.artist ? " by " + esc(it.artist) : ""}, ${esc(it.license || (it.creditTried ? "licence on the file page" : "loading licence…"))}</span></li>`;
+  }).join("");
+}
+
+// ---------- projects menu ----------
+function openMenu() {
+  const m = $("menu"), idx = loadIndex();
+  const list = idx.list.slice().sort((a, b) => b.updated - a.updated);
+  const when = (t) => { const d = new Date(t); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+  m.innerHTML = `<div class="hd">Your posters</div>` + list.map(p => `<button role="menuitem" data-open="${esc(p.id)}" class="${p.id === S.p.id ? "cur" : ""}"><span>${esc(p.name)}</span><span class="when">${when(p.updated)}</span></button>`).join("") +
+    `<div class="sep"></div><button role="menuitem" data-a="new">New poster</button><button role="menuitem" data-a="dup">Duplicate this poster</button><button role="menuitem" data-a="ren">Rename…</button><button role="menuitem" data-a="del">Delete this poster…</button>` +
+    `<div class="sep"></div><button role="menuitem" data-a="exp">Save project file (.json)</button><button role="menuitem" data-a="imp">Open project file…</button>`;
+  const r = $("projBtn").getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - 350)) + "px"; m.style.top = (r.bottom + 4) + "px";
+  m.hidden = false; $("projBtn").setAttribute("aria-expanded", "true");
+  m.querySelectorAll("button").forEach(b => b.addEventListener("click", () => menuAct(b)));
+}
+function closeMenu() { $("menu").hidden = true; $("projBtn").setAttribute("aria-expanded", "false"); }
+function switchTo(p) {
+  saveNow(); Filler.gen++;
+  S.p = normalize(p); S.sel = -1; S.layoutKey = ""; Hist.reset();
+  syncControls(); changed({ settings: true }); kickFill();
+}
+function menuAct(b) {
+  if (b.dataset.open) { closeMenu(); const p = LS.get(PK(b.dataset.open)); if (p) switchTo(p); else toast("That poster couldn't be loaded."); return; }
+  const a = b.dataset.a;
+  if (a === "new") { closeMenu(); const n = loadIndex().list.length + 1; switchTo(newProject("Poster " + n, Object.assign({}, S.p.settings, { title: "" }))); }
+  else if (a === "dup") { closeMenu(); const c = JSON.parse(JSON.stringify(S.p)); c.id = newProject().id; c.name = S.p.name + " (copy)"; c.items.forEach(it => it && (it.id = newId())); switchTo(c); }
+  else if (a === "ren") { closeMenu(); startRename(); }
+  else if (a === "del") {
+    const m = $("menu");
+    m.innerHTML = `<div class="hd">Delete “${esc(S.p.name)}”? This can't be undone.</div><button data-x="yes" class="btn danger" style="margin:8px 14px;width:auto">Delete poster</button><button data-x="no">Cancel</button>`;
+    m.querySelector('[data-x="yes"]').onclick = () => { closeMenu(); const id = S.p.id; LS.del(PK(id)); const idx = loadIndex(); idx.list = idx.list.filter(x => x.id !== id); LS.set(IDX, idx); const nxt = idx.list[0] && LS.get(PK(idx.list[0].id)); S.p = null; switchTo(nxt || newProject("My poster")); };
+    m.querySelector('[data-x="no"]').onclick = closeMenu;
+  }
+  else if (a === "exp") { closeMenu(); const blob = new Blob([JSON.stringify(Object.assign({ format: "wiki-collage/1" }, S.p), null, 1)], { type: "application/json" }); saveBlob(blob, slug(S.p.name) + ".json").then(r => r && toast(r.msg)).catch(e => toast("Couldn't save: " + e.message)); }
+  else if (a === "imp") {
+    closeMenu();
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { const p = JSON.parse(await f.text()); if (!p.settings || !Array.isArray(p.items)) throw new Error("not a poster file"); p.id = newProject().id; p.name = (p.name || "Imported poster"); switchTo(p); toast("Opened " + p.name); } catch (e) { toast("That file isn't a poster project."); } };
+    inp.click();
+  }
+}
+function startRename() {
+  const btn = $("projBtn"), inp = document.createElement("input");
+  inp.type = "text"; inp.value = S.p.name; inp.style.maxWidth = "260px"; inp.setAttribute("aria-label", "Poster name");
+  btn.replaceWith(inp); inp.focus(); inp.select();
+  const done = (ok) => { if (ok && inp.value.trim()) { S.p.name = inp.value.trim().slice(0, 80); scheduleSave(); } inp.replaceWith(btn); btn.textContent = S.p.name; };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); });
+  inp.addEventListener("blur", () => done(true), { once: true });
+}
+const slug = (s) => (String(s || "poster").normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 60)) || "poster";
+
+// ---------- saving files ----------
+async function saveBlob(blob, filename) {
+  if (Env.mode === "desktop" && Env.desktop && Env.desktop.fs) {
+    const fs = Env.desktop.fs, dir = "~/Pictures/Wikipedia Posters";
+    try {
+      await fs.mkdir(dir, { recursive: true });
+      let name = filename, n = 2;
+      while (await fs.exists(dir + "/" + name)) name = filename.replace(/(\.\w+)$/, "-" + (n++) + "$1");
+      await fs.writeFile(dir + "/" + name, new Uint8Array(await blob.arrayBuffer()));
+      return { where: "disk", path: dir + "/" + name, name, msg: "Saved to Pictures › Wikipedia Posters › " + name };
+    } catch (e) { if (!Env.downloads) throw e; }
+  }
+  if (!Env.inClaude) {
+    const u = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return { where: "download", name: filename, msg: "Downloaded " + filename };
+  }
+  if (Env.downloads) { await Env.downloads.save({ filename, data: blob }); return { where: "download", name: filename, msg: "Saved " + filename }; }
+  throw new Error("This view can't save files.");
+}
+
+// ---------- export ----------
+let exportAbort = false;
+function exportSummary(s) {
+  const L = ensureLayout(), d = +s.dpi, b = s.bleed ? 0.125 : 0;
+  const W = Math.round((L.PW + 2 * b) * d), H = Math.round((L.PH + 2 * b) * d);
+  return { L, d, b, W, H, mp: W * H / 1e6 };
+}
+function openExport() {
+  if (!online()) { showGate(); return; }
+  exportAbort = false;
+  const s = S.p.settings, sum = exportSummary(s), pend = pending().length;
+  const low = [...(S.lowres || [])].map(i => i + 1);
+  const est = Math.max(0.5, sum.mp * (s.jpegQ >= 95 ? 0.75 : 0.42));
+  const fname = slug(S.p.name) + "-" + fmtIn(sum.L.PW) + "x" + fmtIn(sum.L.PH) + "in-" + sum.d + "dpi.jpg";
+  $("expBody").innerHTML = `<h2 id="expTitle">Export JPG</h2>
+  <p class="lead">Full-resolution images are downloaded for every tile, so this can take a minute.</p>
+  <dl class="dl-sum"><dt>Poster</dt><dd>${fmtIn(sum.L.PW)} × ${fmtIn(sum.L.PH)} in${s.bleed ? " + 0.125″ bleed" : ""}</dd>
+  <dt>Pixels</dt><dd>${sum.W.toLocaleString()} × ${sum.H.toLocaleString()} (${sum.mp.toFixed(1)} MP)</dd>
+  <dt>File size</dt><dd>about ${est < 10 ? est.toFixed(1) : Math.round(est)} MB</dd></dl>
+  <div class="row"><label for="xDpi">Print quality</label><select id="xDpi"><option value="100">100 dpi</option><option value="150">150 dpi</option><option value="200">200 dpi</option><option value="300">300 dpi</option></select></div>
+  <div class="row"><label for="xQ">JPEG quality</label><select id="xQ"><option value="85">Smaller file (85)</option><option value="92">High (92)</option><option value="97">Maximum (97, no color subsampling)</option></select></div>
+  <div class="row"><label for="xName">File name</label><input type="text" id="xName" value="${esc(fname)}"></div>
+  <label class="chk"><input type="checkbox" id="xCred" checked> Also save the credits list (.txt)</label>
+  ${pend ? `<div class="warn">${pend} tile${pend > 1 ? "s are" : " is"} still loading. Wait for them, or they'll export blank.</div>` : ""}
+  ${low.length ? `<div class="warn">Low-resolution images in tile${low.length > 1 ? "s" : ""} ${low.slice(0, 12).join(", ")}${low.length > 12 ? "…" : ""}. They may look soft when printed. Swap them, or make those tiles smaller.</div>` : ""}
+  ${sum.mp > 120 ? `<div class="warn">This is a very large file (${sum.mp.toFixed(0)} MP). It's rendered in strips to save memory, but expect a few minutes.</div>` : ""}
+  <div class="acts"><button class="btn quiet" id="xCancel">Cancel</button><button class="btn primary" id="xGo">Export</button></div>`;
+  $("xDpi").value = String(s.dpi); $("xQ").value = String(s.jpegQ >= 95 ? 97 : s.jpegQ <= 85 ? 85 : 92);
+  $("xDpi").onchange = () => { Hist.push(); S.p.settings.dpi = +$("xDpi").value; changed({ settings: true }); openExport(); };
+  $("xQ").onchange = () => { S.p.settings.jpegQ = +$("xQ").value; scheduleSave(); };
+  $("xCancel").onclick = closeExport;
+  $("xGo").onclick = () => { let n = $("xName").value.trim() || fname; if (!/\.jpe?g$/i.test(n)) n += ".jpg"; runExport({ name: n, credits: $("xCred").checked }); };
+  $("exportDlg").hidden = false; $("xGo").focus();
+}
+function closeExport() { exportAbort = true; $("exportDlg").hidden = true; }
+function progressUI(title) {
+  $("expBody").innerHTML = `<h2 id="expTitle">${esc(title)}</h2><p class="lead" id="xStage">Starting…</p><div class="bar"><i id="xBar"></i></div><p class="small" id="xSub"></p><div class="acts"><button class="btn" id="xSkip" hidden>Use preview images for the rest</button><button class="btn quiet" id="xStop">Cancel</button></div>`;
+  $("xStop").onclick = () => { exportAbort = true; $("xStage").textContent = "Cancelling…"; };
+  return (stage, frac, sub) => { $("xStage").textContent = stage; $("xBar").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%"; if (sub != null) $("xSub").textContent = sub; };
+}
+function checkAbort() { if (exportAbort) throw new Error("cancelled"); }
+
+function makeEncoderWorker() {
+  try {
+    const src = JPEGEncoderFactory.toString() + "\n" + jpegWorkerMain.toString() + "\njpegWorkerMain();";
+    const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    const w = new Worker(url); setTimeout(() => URL.revokeObjectURL(url), 10000); return w;
+  } catch (e) { return null; }
+}
+class EncSession {
+  constructor(w, h, q, dpi, s444) {
+    this.args = [w, h, q, dpi, s444]; this.seq = 0; this.wait = new Map();
+    this.worker = makeEncoderWorker();
+    if (this.worker) {
+      this.worker.onmessage = (e) => { const m = e.data, cb = this.wait.get(m.id); if (!cb) return; this.wait.delete(m.id); m.type === "error" ? cb.rej(new Error(m.message)) : cb.res(m); };
+      this.worker.onerror = (e) => { for (const cb of this.wait.values()) cb.rej(new Error("encoder crashed")); this.wait.clear(); };
+    }
+  }
+  call(msg, transfer) { const id = ++this.seq; msg.id = id; return new Promise((res, rej) => { this.wait.set(id, { res, rej }); this.worker.postMessage(msg, transfer || []); }); }
+  async start() {
+    if (this.worker) { try { await withTimeout(this.call({ type: "start", width: this.args[0], height: this.args[1], quality: this.args[2], dpi: this.args[3], sub444: this.args[4] }), 8000); return; } catch (e) { try { this.worker.terminate(); } catch (x) { } this.worker = null; } }
+    const E = JPEGEncoderFactory(); this.local = new E(...this.args);
+  }
+  async rows(data, n) {
+    if (this.worker) return this.call({ type: "rows", buf: data.buffer, n }, [data.buffer]);
+    this.local.addRows(data, n); await sleep(0);
+  }
+  async finish() {
+    if (this.worker) { const m = await this.call({ type: "finish" }); this.worker.terminate(); return m.blob; }
+    return this.local.finish();
+  }
+  kill() { if (this.worker) try { this.worker.terminate(); } catch (e) { } }
+}
+function patchJfifDpi(buf, dpi) {
+  const u = new Uint8Array(buf);
+  if (u[0] === 0xff && u[1] === 0xd8 && u[2] === 0xff && u[3] === 0xe0 && u[6] === 0x4a && u[7] === 0x46 && u[8] === 0x49 && u[9] === 0x46) {
+    u[13] = 1; u[14] = dpi >> 8; u[15] = dpi & 255; u[16] = dpi >> 8; u[17] = dpi & 255; return new Blob([u], { type: "image/jpeg" });
+  }
+  const app0 = new Uint8Array([0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255, 0, 0]);
+  return new Blob([u.subarray(0, 2), app0, u.subarray(2)], { type: "image/jpeg" });
+}
+async function cropResize(bmp, c, tw, th) {
+  let sx = Math.max(0, Math.floor(c.sx)), sy = Math.max(0, Math.floor(c.sy));
+  let sw = Math.max(1, Math.min(bmp.width - sx, Math.round(c.sw))), sh = Math.max(1, Math.min(bmp.height - sy, Math.round(c.sh)));
+  try { return await createImageBitmap(bmp, sx, sy, sw, sh, { resizeWidth: tw, resizeHeight: th, resizeQuality: "high" }); }
+  catch (e) {
+    // fallback: step down by halves for quality
+    let cur = document.createElement("canvas"); cur.width = sw; cur.height = sh; cur.getContext("2d").drawImage(bmp, sx, sy, sw, sh, 0, 0, sw, sh);
+    while (cur.width / 2 > tw && cur.height / 2 > th) { const n = document.createElement("canvas"); n.width = Math.round(cur.width / 2); n.height = Math.round(cur.height / 2); const g = n.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(cur, 0, 0, n.width, n.height); cur = n; }
+    const out = document.createElement("canvas"); out.width = tw; out.height = th; const g = out.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(cur, 0, 0, tw, th);
+    return out;
+  }
+}
+async function runExport(opt) {
+  const ui = progressUI("Exporting poster");
+  const p = JSON.parse(JSON.stringify(S.p)), s = p.settings;
+  const L = computeLayout(p), d = +s.dpi, b = s.bleed ? 0.125 : 0;
+  const W = Math.round((L.PW + 2 * b) * d), H = Math.round((L.PH + 2 * b) * d);
+  const k = d, ox = b * d, oy = b * d;
+  let enc = null;
+  try {
+    if (W > 32000 || H > 32000) throw new Error("That's over 32,000 pixels on a side. Lower the print quality.");
+    ui("Fetching image credits", 0.01, "");
+    try { await withTimeout(loadCredits() || Promise.resolve(), 20000); } catch (e) { }
+    p.items.forEach((it, i) => { const cur = S.p.items[i]; if (it && cur && cur.id === it.id) { it.artist = cur.artist; it.license = cur.license; it.descUrl = cur.descUrl; } });
+    // 1. full-resolution sources
+    const jobs = L.tiles.map(t => {
+      const it = p.items[t.i]; if (!it || it.sample) return null;
+      const bw = t.img.w * d, bh = t.img.h * d;
+      const need = Math.max(bw, bh * it.w / it.h) * (it.zoom || 1);
+      const bx0 = Math.round(ox + t.img.x * k), by0 = Math.round(oy + t.img.y * k);
+      const tw = Math.max(1, Math.round(ox + (t.img.x + t.img.w) * k) - bx0), th = Math.max(1, Math.round(oy + (t.img.y + t.img.h) * k) - by0);
+      return { t, it, src: srcFor(it, need), tw, th };
+    }).filter(Boolean);
+    let got = 0;
+    ui("Downloading full-size images", 0, "0 of " + jobs.length);
+    // Downloads get a time budget; if Wikipedia keeps throttling, the person can also stop waiting.
+    let skip; const skipP = new Promise(r => { skip = r; });
+    const deadline = Date.now() + Math.max(150000, jobs.length * 10000);
+    const skipBtn = $("xSkip"); if (skipBtn) skipBtn.onclick = () => { skip(); skipBtn.disabled = true; };
+    const showSkip = setInterval(() => { const b = $("xSkip"); if (b) b.hidden = !(Net.cooldown > Date.now() || Net.backoff > 0); }, 500);
+    const fetchOr = (url) => Promise.race([Net.blob(url), skipP.then(() => { throw new Error("skip"); }), sleep(Math.max(500, deadline - Date.now())).then(() => { throw new Error("skip"); })]);
+    await Promise.all(jobs.map(async j => {
+      try { checkAbort(); j.blob = await fetchOr(j.src.url); }
+      catch (e) {
+        if (e.message === "cancelled") throw e;
+        // keep going with a smaller copy rather than failing the whole poster
+        const alt = srcFor(j.it, 1280);
+        try { checkAbort(); if (alt.url === j.src.url || e.message === "skip") throw e; j.blob = await fetchOr(alt.url); j.degraded = true; }
+        catch (e2) {
+          if (e2.message === "cancelled") throw e2;
+          const live = S.p.items.find(x => x && x.id === j.it.id), pb = live && Store.bestOf(live);
+          if (pb && pb.img) j.bmp = pb.img;
+          j.degraded = true;
+        }
+      }
+      checkAbort(); got++; ui("Downloading full-size images", got / jobs.length * 0.5, got + " of " + jobs.length + (Net.cooldown > Date.now() ? " · Wikipedia asked us to slow down, waiting…" : ""));
+    }));
+    clearInterval(showSkip); if ($("xSkip")) $("xSkip").hidden = true;
+    const degraded = jobs.filter(j => j.degraded).map(j => j.t.i + 1).sort((a, b) => a - b);
+    checkAbort();
+    const byI = new Map(jobs.map(j => [j.t.i, j]));
+    const prepared = new Map();
+    const prep = async (j) => {
+      if (prepared.has(j.t.i) || (!j.blob && !j.bmp)) return;
+      let full = j.bmp, own = false;
+      if (!full) { try { full = await createImageBitmap(j.blob); own = true; } catch (e) { j.degraded = true; return; } }
+      const c = coverRect(full.width, full.height, j.tw, j.th, j.it.fx, j.it.fy, j.it.zoom);
+      const out = await cropResize(full, c, j.tw, j.th);
+      if (own) { try { full.close(); } catch (e) { } }
+      prepared.set(j.t.i, out);
+    };
+    const release = (i) => { const x = prepared.get(i); if (x) { try { x.close && x.close(); } catch (e) { } prepared.delete(i); byI.get(i).blob = null; } };
+    const drawOpts = (extra) => Object.assign({ k, ox, oy, exact: (i) => prepared.get(i) || null }, extra);
+    let blob;
+    const q = s.jpegQ || 92;
+    if (W * H <= 64e6 && q < 95) {
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      if (!ctx) throw new Error("Your browser couldn't make a canvas this large. Lower the print quality.");
+      let n = 0;
+      for (const j of jobs) { checkAbort(); await prep(j); n++; ui("Placing images", 0.5 + 0.3 * n / jobs.length, n + " of " + jobs.length); }
+      drawPoster(ctx, L, drawOpts({ fill: [0, 0, W, H] }));
+      ui("Encoding JPEG", 0.85, "");
+      blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("The browser couldn't encode this canvas. Lower the print quality.")), "image/jpeg", q / 100));
+      blob = patchJfifDpi(await blob.arrayBuffer(), d);
+      for (const i of [...prepared.keys()]) release(i);
+      cv.width = cv.height = 1;
+    } else {
+      enc = new EncSession(W, H, q, d, q >= 95);
+      await enc.start();
+      const SH = 512, cv = document.createElement("canvas"); cv.width = W; cv.height = SH;
+      const ctx = cv.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("Couldn't make a drawing surface this wide. Lower the print quality.");
+      const order = jobs.slice().sort((a, b) => a.t.y - b.t.y);
+      for (let y0 = 0; y0 < H; y0 += SH) {
+        checkAbort();
+        const n = Math.min(SH, H - y0), y1 = y0 + n;
+        for (const j of order) { const ty0 = oy + j.t.y * k, ty1 = oy + (j.t.y + j.t.h) * k; if (ty0 < y1 + 2 && ty1 > y0 - 2) await prep(j); }
+        ctx.setTransform(1, 0, 0, 1, 0, -y0);
+        drawPoster(ctx, L, drawOpts({ fill: [0, y0, W, n], y0, y1 }));
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const data = ctx.getImageData(0, 0, W, n).data;
+        await enc.rows(data, n);
+        for (const j of order) { if (prepared.has(j.t.i) && oy + (j.t.y + j.t.h) * k < y1 - 2) release(j.t.i); }
+        ui("Rendering and encoding", 0.5 + 0.48 * y1 / H, Math.round(y1 / H * 100) + "%");
+      }
+      blob = await enc.finish(); enc = null;
+      for (const i of [...prepared.keys()]) release(i);
+      cv.width = cv.height = 1;
+    }
+    checkAbort();
+    ui("Saving", 0.99, (blob.size / 1e6).toFixed(1) + " MB");
+    const res = await saveBlob(blob, opt.name);
+    let cred = null;
+    if (opt.credits) { try { cred = await saveBlob(new Blob([creditsText()], { type: "text/plain" }), opt.name.replace(/\.jpe?g$/i, "") + "-credits.txt"); } catch (e) { } }
+    exportDone(res, blob.size, W, H, cred, degraded);
+  } catch (e) {
+    if (enc) enc.kill();
+    if (e.message === "cancelled") { closeExport(); toast("Export cancelled."); return; }
+    $("expBody").innerHTML = `<h2 id="expTitle">Export failed</h2><p class="lead">${esc(e.message || String(e))}</p><div class="acts"><button class="btn" id="xClose">Close</button><button class="btn primary" id="xRetry">Try again</button></div>`;
+    $("xClose").onclick = closeExport; $("xRetry").onclick = openExport;
+  }
+}
+function exportDone(res, size, W, H, cred, degraded) {
+  const mb = (size / 1e6).toFixed(1);
+  $("expBody").innerHTML = `<h2 id="expTitle">Poster saved</h2>
+  <p class="lead">${esc(res.msg)} · ${mb} MB · ${W.toLocaleString()} × ${H.toLocaleString()} px${cred ? ", with credits file" : ""}.</p>
+  ${degraded && degraded.length ? `<div class="warn">Wikipedia limited downloads, so tile${degraded.length > 1 ? "s" : ""} ${degraded.join(", ")} used a smaller copy of ${degraded.length > 1 ? "their images" : "its image"}. Export again in a few minutes for full resolution.</div>` : ""}
+  <div class="acts">${res.where === "disk" ? `<button class="btn" id="xShow">Show in folder</button>` : ""}<button class="btn primary" id="xOk">Done</button></div>`;
+  $("xOk").onclick = closeExport;
+  if (res.where === "disk") $("xShow").onclick = () => Env.desktop.shell.showItemInFolder(res.path).catch(e => toast(e.message));
+  $("xOk").focus();
+}
+
+// ---------- environment ----------
+// Reachable means Wikipedia answered at all: a 429 or 5xx still proves the network path works.
+// Only a refused request (CSP in the artifact viewer, no internet) counts as unreachable.
+async function probeDirect() {
+  try { await withTimeout(DirectAdapter.json(apiUrl("en", { action: "query", meta: "siteinfo", siprop: "general" })), 12000, "slow"); return true; }
+  catch (e) { if (e && e.status) return true; if (e && e.message === "slow") return !window.claude; return false; }
+}
+async function tryDesktop() {
+  const a = makeDesktopAdapter(Env.desktop);
+  try { const j = await withTimeout(a.json(apiUrl("en", { action: "query", meta: "siteinfo", siprop: "general" })), 30000, "Wikipedia didn't answer"); if (!j || !j.query) throw new Error("bad answer"); Net.adapter = a; Env.mode = "desktop"; return true; }
+  catch (e) { Env.err = e.message; return false; }
+}
+async function detectEnv() {
+  Env.mode = "probing"; status();
+  if (await probeDirect()) { Net.adapter = DirectAdapter; Env.mode = "direct"; return; }
+  for (let t = 0; t < 30 && !(window.claude && window.claude.use); t++) await sleep(100);
+  Env.inClaude = !!(window.claude && window.claude.use);
+  if (Env.inClaude) {
+    const [d, dl] = await Promise.all([withTimeout(claude.use("desktop"), 15000).catch(() => null), withTimeout(claude.use("downloads"), 15000).catch(() => null)]);
+    Env.desktop = d; Env.downloads = dl;
+    if (d && d.app && d.app.dock) d.app.dock.setIcon(drawAppIcon()).catch(() => { });
+    if (d && d.fs && d.childProcess) {
+      Env.perm = await d.permissions.state("full-access").catch(() => "unavailable");
+      if (Env.perm === "granted" && await tryDesktop()) return;
+      Env.mode = "needperm"; return;
+    }
+    if (d && d.install) Env.install = await d.install.state().catch(() => "unavailable");
+  }
+  Env.mode = "offline";
+}
+function opt(title, text, act, label) { return `<div class="opt"><b>${title}</b><p>${text}</p>${act ? `<button class="btn${act === "install" || act === "open" ? " primary" : ""}" data-g="${act}">${label}</button>` : ""}</div>`; }
+function showGate() {
+  const b = $("gateBody"); let h;
+  if (Env.mode === "needperm") {
+    h = `<h2 id="gateTitle">Let the app reach Wikipedia</h2><p class="lead">In the desktop app, images are downloaded with <code>curl</code> and posters are saved to Pictures › Wikipedia Posters. That needs full access, which you grant once.</p>` +
+      (Env.perm === "denied" ? `<p class="note">Access was turned off. Open the app's permissions to turn it back on.</p>` : "") +
+      (Env.err ? `<p class="note">Last attempt: ${esc(Env.err)}</p>` : "") +
+      `<div class="acts"><button class="btn quiet" data-g="explore">Look around first</button>${Env.perm === "denied" ? `<button class="btn primary" data-g="manage">Open permissions</button>` : `<button class="btn primary" data-g="perm">Allow access</button>`}</div>`;
+  } else if (Env.inClaude) {
+    h = `<h2 id="gateTitle">Wikipedia is blocked in this viewer</h2><p class="lead">Claude's artifact viewer doesn't let pages connect to other websites, so live images can't load here. Two ways to run it for real:</p>` +
+      (Env.install === "available" ? opt("Install it as an app", "Runs in its own window from the Claude desktop app. It downloads images and saves posters straight to your Pictures folder.", "install", "Install app")
+        : Env.install === "installed" ? opt("Open the installed app", "It's already installed on this computer.", "open", "Open app")
+          : opt("Install it from the Claude desktop app", "Open this artifact in the Claude desktop app on your Mac or PC and choose Install as app.", null)) +
+      (Env.downloads ? opt("Download the standalone file", "One .html file that runs in Chrome, Safari or Firefox. Nothing to install.", "dl", "Download .html")
+        : opt("Use the standalone file", "Open the .html file from the chat in Chrome, Safari or Firefox.", null)) +
+      `<div class="acts"><button class="btn quiet" data-g="explore">Explore with sample tiles</button></div>`;
+  } else {
+    h = `<h2 id="gateTitle">Can't reach Wikipedia</h2><p class="lead">Check your internet connection, then try again.</p><div class="acts"><button class="btn quiet" data-g="explore">Explore with sample tiles</button><button class="btn primary" data-g="retry">Try again</button></div>`;
+  }
+  b.innerHTML = h; $("gate").hidden = false;
+  b.querySelectorAll("[data-g]").forEach(x => x.addEventListener("click", () => gateAct(x.dataset.g, x)));
+  const f = b.querySelector(".btn.primary") || b.querySelector(".btn"); f && f.focus();
+}
+function hideGate() { $("gate").hidden = true; }
+async function gateAct(a, btn) {
+  if (a === "explore") { hideGate(); fillSamples(); return; }
+  if (a === "retry") { hideGate(); await detectEnv(); afterEnv(); return; }
+  if (a === "install") { const r = await Env.desktop.install.request().catch(() => "failed"); if (r === "installed") { toast("Installing. Open “Wiki collage poster maker” from your apps when it's ready.", 7000); hideGate(); } else if (r === "failed" || r === "unavailable") toast("Install isn't available here."); return; }
+  if (a === "open") { Env.desktop.install.open && Env.desktop.install.open().catch(() => { }); return; }
+  if (a === "manage") { Env.desktop.permissions.manage().then(() => recheck()).catch(e => toast(e.message)); return; }
+  if (a === "perm") {
+    btn.disabled = true; btn.textContent = "Waiting for you…";
+    try { const st = await Env.desktop.permissions.request(["full-access"]); Env.perm = st["full-access"]; }
+    catch (e) { Env.err = e.message; }
+    recheck(); return;
+  }
+  if (a === "dl") { btn.disabled = true; try { await downloadStandalone(); toast("Saved. Open the .html file in Chrome, Safari or Firefox."); } catch (e) { if (!e || e.code !== "declined") toast("Couldn't save the file" + (e && e.message ? ": " + e.message : ".")); } btn.disabled = false; }
+}
+async function recheck() {
+  if (Env.perm === "granted" && await tryDesktop()) { hideGate(); afterEnv(); toast("Connected. Finding facts…"); return; }
+  showGate();
+}
+let BOOT_HTML = "";
+async function downloadStandalone() {
+  let html = "";
+  try { const r = await fetch(new URL("index.html", location.href).href); if (r.ok) { const t = await r.text(); if (/^\s*<!DOCTYPE html>/i.test(t) && t.includes("JPEGEncoderFactory")) html = t; } } catch (e) { }
+  if (!html) html = BOOT_HTML;
+  await Env.downloads.save({ filename: "wiki-collage-poster-maker.html", data: html });
+}
+function drawAppIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  rr(8, 8, 240, 240, 52); g.fillStyle = "#ffffff"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#c8ccd1"; g.stroke();
+  const tiles = [[40, 44, 100, 74, "#3366cc"], [150, 44, 66, 104, "#a2a9b1"], [40, 128, 100, 86, "#202122"], [150, 158, 66, 56, "#3366cc"]];
+  tiles.forEach(([x, y, w, h, col]) => { g.fillStyle = "#f8f9fa"; g.fillRect(x - 5, y - 5, w + 10, h + 10); g.strokeStyle = "#a2a9b1"; g.lineWidth = 2; g.strokeRect(x - 5, y - 5, w + 10, h + 10); g.fillStyle = col; g.fillRect(x, y, w, h * 0.72); g.fillStyle = "#72777d"; g.fillRect(x, y + h * 0.8, w * 0.8, 4); });
+  return c.toDataURL("image/png");
+}
+function afterEnv() {
+  status();
+  if (online()) {
+    hideGate();
+    // replace sample tiles with real ones
+    kickFill(true);
+  } else {
+    fillSamples();
+    if (!LS.get("wcs:gateSeen") || Env.mode === "needperm") { showGate(); LS.set("wcs:gateSeen", 1); }
+  }
+  updateTilePane();
+}
+
+// ---------- keyboard + misc wiring ----------
+function nav(dir) {
+  const L = S.layout; if (!L || !L.tiles.length) return;
+  if (S.sel < 0) { select(0); return; }
+  const c = L.tiles[S.sel], cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+  let best = -1, bd = Infinity;
+  for (const t of L.tiles) {
+    if (t.i === S.sel) continue;
+    const dx = t.x + t.w / 2 - cx, dy = t.y + t.h / 2 - cy;
+    const ok = dir === "left" ? dx < -0.01 : dir === "right" ? dx > 0.01 : dir === "up" ? dy < -0.01 : dy > 0.01;
+    if (!ok) continue;
+    const main = dir === "left" || dir === "right" ? Math.abs(dx) : Math.abs(dy), side = dir === "left" || dir === "right" ? Math.abs(dy) : Math.abs(dx);
+    const dd = main + side * 2.5;
+    if (dd < bd) { bd = dd; best = t.i; }
+  }
+  if (best >= 0) select(best, true);
+}
+function wire() {
+  const cv = $("poster");
+  cv.addEventListener("pointerdown", e => { if (e.button !== 0) return; const i = hit(e); S.down = { i, x: e.clientX, y: e.clientY }; if (i >= 0) cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    const i = hit(e);
+    if (S.down && S.down.i >= 0) {
+      if (!S.dragging && Math.hypot(e.clientX - S.down.x, e.clientY - S.down.y) > 6) { S.dragging = true; S.drag = S.down.i; cv.classList.add("dragging"); }
+      if (S.dragging) { const d = i !== S.drag ? i : -1; if (d !== S.drop) { S.drop = d; req(); } return; }
+    }
+    if (i !== S.hover) { S.hover = i; req(); }
+  });
+  const up = () => {
+    if (S.dragging) { const a = S.drag, b = S.drop; S.dragging = false; S.drag = S.drop = -1; cv.classList.remove("dragging"); if (b >= 0) swap(a, b); else req(); }
+    else if (S.down) select(S.down.i === S.sel && S.down.i >= 0 ? S.sel : S.down.i);
+    S.down = null;
+  };
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", () => { S.down = null; S.dragging = false; S.drag = S.drop = -1; cv.classList.remove("dragging"); req(); });
+  cv.addEventListener("pointerleave", () => { if (!S.down && S.hover !== -1) { S.hover = -1; req(); } });
+  cv.addEventListener("dblclick", e => { const i = hit(e); if (i >= 0) openSearchFor(i); });
+  $("tileBar").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const a = b.dataset.act, i = S.sel;
+    if (a === "reroll") reroll(i); else if (a === "lock") toggleLock(i); else if (a === "search") openSearchFor(i); else if (a === "remove") removeTile(i); else if (a === "more") openMore(i);
+  });
+  ["poster", "tile", "search", "credits"].forEach(n => $("tab-" + n).addEventListener("click", () => showTab(n)));
+  $("tabs").addEventListener("keydown", e => { const names = ["poster", "tile", "search", "credits"]; const j = names.indexOf(S.tab); if (e.key === "ArrowRight") { showTab(names[(j + 1) % 4]); $("tab-" + S.tab).focus(); } if (e.key === "ArrowLeft") { showTab(names[(j + 3) % 4]); $("tab-" + S.tab).focus(); } });
+  $("undoBtn").addEventListener("click", () => Hist.undo());
+  $("redoBtn").addEventListener("click", () => Hist.redo());
+  $("shuffleBtn").addEventListener("click", () => online() ? shuffleAll() : showGate());
+  $("exportBtn").addEventListener("click", openExport);
+  $("projBtn").addEventListener("click", (e) => { e.stopPropagation(); $("menu").hidden ? openMenu() : closeMenu(); });
+  document.addEventListener("click", e => { if (!$("menu").hidden && !e.target.closest("#menu") && e.target !== $("projBtn")) closeMenu(); });
+  $("zoomIn").addEventListener("click", () => setZoom(S.zoom * 1.4));
+  $("zoomOut").addEventListener("click", () => setZoom(S.zoom / 1.4));
+  $("zoomFit").addEventListener("click", () => setZoom(1));
+  $("searchForm").addEventListener("submit", e => { e.preventDefault(); doSearch($("q").value); });
+  $("figBack").addEventListener("click", () => { $("figView").hidden = true; $("resView").hidden = false; });
+  $("copyCredits").addEventListener("click", () => { navigator.clipboard.writeText(creditsText()).then(() => toast("Credits copied."), () => toast("Couldn't copy here.")); });
+  $("exportDlg").addEventListener("click", e => { if (e.target === $("exportDlg") && !$("xStop")) closeExport(); });
+  $("gate").addEventListener("click", e => { if (e.target === $("gate")) hideGate(); });
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) || "", typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable);
+    const mod = e.metaKey || e.ctrlKey, key = e.key;
+    if (mod && key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? Hist.redo() : Hist.undo(); return; }
+    if (mod && key.toLowerCase() === "y" && !typing) { e.preventDefault(); Hist.redo(); return; }
+    if (key === "Escape") { if (!$("menu").hidden) closeMenu(); else if (!$("exportDlg").hidden && !$("xStop")) closeExport(); else if (!$("gate").hidden) hideGate(); else if (!typing) select(-1); return; }
+    if (typing || mod || e.altKey || !$("exportDlg").hidden || !$("gate").hidden) return;
+    const m = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[key];
+    if (m) { e.preventDefault(); nav(m); return; }
+    if (key === "r" || key === "R") { if (S.sel >= 0) online() ? reroll(S.sel) : showGate(); }
+    else if (key === "l" || key === "L") { if (S.sel >= 0) toggleLock(S.sel); }
+    else if (key === "Delete" || key === "Backspace") { if (S.sel >= 0) { e.preventDefault(); removeTile(S.sel); } }
+    else if (key === "/") { e.preventDefault(); openSearchFor(S.sel); }
+    else if (key === "+" || key === "=") setZoom(S.zoom * 1.4);
+    else if (key === "-") setZoom(S.zoom / 1.4);
+    else if (key === "0") setZoom(1);
+  });
+  new ResizeObserver(() => { req(); if (S.tab === "tile") drawCrop(); }).observe($("scroller"));
+}
+function setZoom(z) { S.zoom = Math.min(8, Math.max(1, z)); req(); }
+
+// ---------- boot ----------
+async function loadFonts() {
+  try {
+    await Promise.race([Promise.all([document.fonts.load('400 20px "Times New Roman"'), document.fonts.load('italic 400 20px "Times New Roman"'), document.fonts.load('400 20px Tinos'), document.fonts.load('italic 400 20px Tinos'), document.fonts.load('700 20px Tinos'), document.fonts.load('400 20px "Libertinus Serif"')]), sleep(6000)]);
+  } catch (e) { }
+  Measure.reset(); wrapCache.clear(); S.fontsReady = true; S.layoutKey = ""; req();
+}
+function boot() {
+  try { const root = document.documentElement.cloneNode(true); root.querySelectorAll("script:not([data-keep])").forEach(sc => sc.remove()); BOOT_HTML = "<!DOCTYPE html>\n" + root.outerHTML; } catch (e) { }
+  buildControls(); bindTilePane(); wire();
+  const idx = loadIndex();
+  let p = idx.current && LS.get(PK(idx.current));
+  if (!p) { p = newProject("My poster"); }
+  S.p = normalize(p); syncCount();
+  syncControls(); updUndo(); showTab("poster"); scheduleSave();
+  $("saveState").textContent = LS.ok ? "" : "Storage off: posters won't be kept";
+  req(); status();
+  loadFonts();
+  detectEnv().then(afterEnv);
+}
+boot();
+
+</script>
+</body>
+</html>
